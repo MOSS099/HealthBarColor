@@ -1,4 +1,8 @@
 # **Changelog**
+### Version [3.8.8] - 2026-12-02
+#### Updated
+* Updated the supported interface version to 120107.
+
 ### Version [3.8.7] - 2026-11-12
 #### Fixes
 * Removed debug print.
