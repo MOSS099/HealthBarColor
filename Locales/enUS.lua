@@ -143,7 +143,7 @@ L["font_module_name"] = "Fonts"
 L["font_module_desc"] = "Use custom SharedMedia fonts and customize font size and color."
 --Overabsorb
 L["Overabsorb_name"] = "Overabsorb"
-L["Overabsorb_desc"] = "Show absorbs that exceed maximum health on a separate bar above the health bar.\n|cffff7f00Caution: Due to Midnight API restrictions, the bar is not perfectly proportional when on low health with a large overabsorb.|r"
+L["Overabsorb_desc"] = "Show absorbs that exceed maximum health on a separate bar above the health bar."
 --MinimapButton
 L["MinimapButton_name"] = "Minimap Button"
 L["MinimapButton_desc"] = "Create a minimap button to access the add-on settings."

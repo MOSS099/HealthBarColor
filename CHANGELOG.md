@@ -1,4 +1,9 @@
 # **Changelog**
+### Version [3.8.10] - 2026-12-05
+#### Fixes
+* Overabsorb: the bar is now exactly proportional at any health level. Previously it was drawn too wide on low health.
+* Removed the inaccuracy warning from the Overabsorb module description.
+
 ### Version [3.8.9] - 2026-12-05
 #### Added
 * BiggerHealthBar is available again on Forever, with its own textures and layout.

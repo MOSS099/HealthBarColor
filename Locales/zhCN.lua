@@ -144,7 +144,7 @@ L["font_module_name"] = "字体设置"
 L["font_module_desc"] = "使用自定义SharedMedia字体，并调整大小与颜色。"
 --Overabsorb
 L["Overabsorb_name"] = "过量吸收"
-L["Overabsorb_desc"] = "在生命条上方单独显示超出最大生命值的吸收量。\n|cffff7f00 注意：受限于游戏内部接口机制，当生命值较低且存在大额过量吸收时，该进度条无法做到完全等比例显示。|r"
+L["Overabsorb_desc"] = "在生命条上方单独显示超出最大生命值的吸收量。"
 --MinimapButton
 L["MinimapButton_name"] = "小地图按钮"
 L["MinimapButton_desc"] = "创建小地图按钮以快速打开设置。"

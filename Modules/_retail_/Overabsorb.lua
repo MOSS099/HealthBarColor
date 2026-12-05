@@ -27,21 +27,11 @@ function module:OnEnable()
 
     local function callback()
 
-      -- The max should mathematically be maxHealth + missingHealth (so max-min == maxHealth),
-      -- but the API exposes no such value and arithmetic on secret values is forbidden.
-      -- Result: the bar is scaled by currentHealth instead of maxHealth, so the overabsorb
-      -- is drawn too wide by a factor of maxHealth/currentHealth (= 1/HP%), independent of
-      -- shield size. Exact at full HP; only large at low HP, which in turn needs a huge shield
-      -- to produce any overabsorb at all -- so the bad cases are rare. Close enough in practice.
-      --
-      --   HP%  | factor
-      --   -----+--------
-      --   100% | x1.00   (exact)
-      --    90% | x1.11
-      --    75% | x1.33
-      --    50% | x2.00
-      --    25% | x4.00
-
+      -- Arithmetic on secret values is forbidden, so the overabsorb (absorb - missingHealth)
+      -- cannot be computed. Instead the range [missingHealth, maxHealth] yields the fill
+      -- fraction (absorb - missing) / currentHealth, and the bar itself is only as wide as
+      -- the health fill (see SetupOverabsorbBar), i.e. barWidth * currentHealth / maxHealth.
+      -- Fill width = barWidth * (absorb - missing) / maxHealth, which is exact.
       hbc_unit.overabsorbBar:SetMinMaxValues(hbc_unit.missingHealth, hbc_unit.maxHealth)
       UnitGetDetailedHealPrediction(hbc_unit.UnitId, nil, healPredictionCalculator)
       local amount, _ = healPredictionCalculator:GetDamageAbsorbs()
@@ -59,7 +49,10 @@ function module:SetupOverabsorbBar(hbc_unit)
   end
 
   local bar = hbc_unit.overabsorbBar
-  bar:SetAllPoints(hbc_unit.healthBar)
+  -- Span only the health fill, so the bar's width scales with currentHealth / maxHealth.
+  bar:ClearAllPoints()
+  bar:SetPoint("TOPLEFT", hbc_unit.healthBar, "TOPLEFT")
+  bar:SetPoint("BOTTOMRIGHT", hbc_unit.healthBar:GetStatusBarTexture(), "BOTTOMRIGHT")
   bar:SetStatusBarTexture(overAbsorbBarTexture)
   bar:Show()
 
