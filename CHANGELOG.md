@@ -1,5 +1,5 @@
 # **Changelog**
-### Version [Unreleased]
+### Version [3.8.9] - 2026-12-05
 #### Added
 * BiggerHealthBar is available again on Forever, with its own textures and layout.
 
