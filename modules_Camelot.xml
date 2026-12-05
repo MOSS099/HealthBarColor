@@ -24,4 +24,6 @@
   <!--
   <Script file="Modules\_retail_\PersonalResourceDisplay.lua"/>
   -->
+<!--_camelot_-->
+  <Script file="Modules\_camelot_\BiggerHealthBar.lua"/>
 </Ui>

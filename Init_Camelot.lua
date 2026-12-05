@@ -6,9 +6,10 @@ addonTable.isCamelot = true
 
 addonTable.texturePaths =
 {
-  --BiggerHealthBar
-  biggerHealthBarTexture = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\UIUnitFrame2x.tga",
-  biggerHealthBarMask = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_PlayerFrameHealthMask.tga",
+  --BiggerHealthBar (Forever uses its own frame art, see Modules\_camelot_\BiggerHealthBar.lua)
+  biggerHealthBarFrameTexture = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_Camelot_FrameTexture.tga",
+  biggerHealthBarFill = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_Camelot_HealthBar.tga",
+  biggerHealthBarMask ="Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_Camelot_HealthMask.tga",
   --BetterBossFrames
   betterBossFramesFrameTexture = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BetterBossFrames.png",
   betterBossFramesFrameFlash = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BetterBossFlash.png",
@@ -50,9 +51,10 @@ addonTable.globalUnitVariables =
     powerBarTextLeft = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.LeftText,
     powerBarTextMiddle = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.ManaBarText,
     powerBarTextRight = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.RightText,
-    alternatePowerBarTextLeft = addonTable.playerClass == "MONK" and _G.MonkStaggerBar.LeftText or _G.AlternatePowerBar.LeftText,
-    alternatePowerBarTextMiddle = addonTable.playerClass == "MONK" and _G.MonkStaggerBarText or _G.AlternatePowerBarText,
-    alternatePowerBarTextRight = addonTable.playerClass == "MONK" and _G.MonkStaggerBar.RightText or _G.AlternatePowerBar.RightText,
+    -- Forever has no Monks (and no MonkStaggerBar), only AlternatePowerBar.
+    alternatePowerBarTextLeft = _G.AlternatePowerBar.LeftText,
+    alternatePowerBarTextMiddle = _G.AlternatePowerBarText,
+    alternatePowerBarTextRight = _G.AlternatePowerBar.RightText,
     frameTexture = _G.PlayerFrame.PlayerFrameContainer.FrameTexture,
     alternatePowerFrameTexture = _G.PlayerFrame.PlayerFrameContainer.AlternatePowerFrameTexture,
     totalAbsorbBar = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer.HealthBar.TotalAbsorbBar,
