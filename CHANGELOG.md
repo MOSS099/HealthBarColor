@@ -1,8 +1,15 @@
 # **Changelog**
-### Version [3.8.10] - 2026-12-05
+### Version [3.9.0] - 2026-12-06
+#### Added
+* BiggerHealthBar for the pet frame (retail and Forever): the pet's health bar covers the health and power area, the power bar is hidden. Enable it in the pet section of the HealthBars tab.
+
 #### Fixes
 * Overabsorb: the bar is now exactly proportional at any health level. Previously it was drawn too wide on low health.
 * Removed the inaccuracy warning from the Overabsorb module description.
+* PartyColor: a party frame no longer keeps the previous member's class color when the new member's class is unavailable.
+* PartyColor: vehicle health bars are no longer tinted with the class color.
+* PartyColor: AI followers get the same class color as on Blizzard's raid frames.
+* BiggerHealthBar: the player's health texts are centered on the bigger health bar and return to their default position when the module is disabled.
 
 ### Version [3.8.9] - 2026-12-05
 #### Added
