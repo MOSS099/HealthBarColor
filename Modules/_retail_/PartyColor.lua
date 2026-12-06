@@ -2,50 +2,111 @@ local _, addonTable = ...
 local addon = addonTable.addon
 
 local UnitClass = UnitClass
-local CreateColor = CreateColor
+local TextureKitConstants = TextureKitConstants
 local MAX_PARTY_MEMBERS = MAX_PARTY_MEMBERS
 
--- 12.1: a secret class token must never be used as a table key.
+-- UnitClass like Blizzard's own unit frames (CompactUnitFrame): UnitClassBase gave wrong colors for AI followers.
+-- The class token can be secret (SecretWhenUnitIdentityRestricted) and must never be used as a table key.
 local isSecret = issecretvalue or function() return false end
+
+-- Shared by Retail and Forever: both load the same Mainline PartyMemberFrame code.
+-- White "-Status" fills are tinted with the class gradient, the plain atlases are Blizzard's defaults.
+local ATLAS_PLAYER_STATUS = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health-Status"
+local ATLAS_PLAYER_DEFAULT = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health"
+local ATLAS_CHARACTER_STATUS = "UI-HUD-UnitFrame-CharacterFrameOnParty-PortraitOn-Bar-Health-Status"
+local ATLAS_CHARACTER_DEFAULT = "UI-HUD-UnitFrame-CharacterFrameOnParty-PortraitOn-Bar-Health"
 
 local module = addon:NewModule("PartyColor")
 Mixin(module, addonTable.hooks)
 
+-- PartyFrame:InitializePartyMemberFrames assigns the parent keys MemberFrame1..MAX_PARTY_MEMBERS.
+local function for_each_member_frame(callback)
+  for i = 1, MAX_PARTY_MEMBERS do
+    local memberFrame = PartyFrame["MemberFrame" .. i]
+    if memberFrame then
+      callback(memberFrame)
+    end
+  end
+end
+
+local function get_health_texture(memberFrame)
+  return memberFrame.HealthBarContainer.HealthBar.HealthBarTexture
+end
+
+local function reset_texture(texture, defaultAtlas)
+  texture:SetAtlas(defaultAtlas, TextureKitConstants.UseAtlasSize)
+  texture:SetVertexColor(1, 1, 1)
+end
+
+local function apply_class_color(memberFrame, statusAtlas, defaultAtlas)
+  local texture = get_health_texture(memberFrame)
+  local class = select(2, UnitClass(memberFrame.unit))
+  local colors = class and not isSecret(class) and addonTable.colorMixins.classColors[class]
+  if not colors then
+    -- Unknown or secret class: fall back to Blizzard's look instead of keeping a previous member's color.
+    reset_texture(texture, defaultAtlas)
+    return
+  end
+  -- Desaturation would not work after reloading, but changing texture always seems to work.
+  texture:SetAtlas(statusAtlas, TextureKitConstants.UseAtlasSize)
+  texture:SetGradient("HORIZONTAL", colors.classColorStart, colors.classColorEnd)
+end
+
+local function on_to_player_art(memberFrame)
+  apply_class_color(memberFrame, ATLAS_PLAYER_STATUS, ATLAS_PLAYER_DEFAULT)
+end
+
+-- Only used when frameType is "CharacterFrameOn"; currently no Blizzard code sets it, hooked for safety.
+local function on_to_character_style_art(memberFrame)
+  apply_class_color(memberFrame, ATLAS_CHARACTER_STATUS, ATLAS_CHARACTER_DEFAULT)
+end
+
+-- SetAtlas keeps the vertex colors, so the vehicle bar would otherwise stay tinted.
+local function on_to_vehicle_art(memberFrame)
+  get_health_texture(memberFrame):SetVertexColor(1, 1, 1)
+end
+
+local function update_art(memberFrame)
+  if memberFrame.state == "vehicle" then
+    on_to_vehicle_art(memberFrame)
+  elseif memberFrame.frameType == "CharacterFrameOn" then
+    on_to_character_style_art(memberFrame)
+  else
+    on_to_player_art(memberFrame)
+  end
+end
+
+-- PartyFrame (re)acquires its member frames from a pool in every OnShow.
+-- Hooking InitializePartyMemberFrames covers frames the pool creates after the module was enabled.
+function module:HookMemberFrames()
+  for_each_member_frame(function(memberFrame)
+    -- HookFunc is idempotent per object and function name.
+    self:HookFunc(memberFrame, "ToPlayerArt", on_to_player_art)
+    self:HookFunc(memberFrame, "ToCharacterStyleArt", on_to_character_style_art)
+    self:HookFunc(memberFrame, "ToVehicleArt", on_to_vehicle_art)
+    if memberFrame.unit then
+      update_art(memberFrame)
+    end
+  end)
+end
+
 function module:OnEnable()
-  local function on_to_player_art(PartyMemberFrame)
-    local class = select(2, UnitClass(PartyMemberFrame.unit))
-
-    if not class or isSecret(class) then
-      return
-    end
-
-    local hp_texture = PartyMemberFrame.HealthBarContainer.HealthBar.HealthBarTexture
-    local classColorStart = addonTable.classColors[class].classColorStart
-    local classColorEnd = addonTable.classColors[class].classColorEnd
-    -- Desaturation would not work after reloading, but changing texture always seems to work.
-    hp_texture:SetAtlas("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health-Status", TextureKitConstants.UseAtlasSize)
-    hp_texture:SetGradient("HORIZONTAL", CreateColor(classColorStart.r, classColorStart.g, classColorStart.b, classColorStart.a), CreateColor(classColorEnd.r, classColorEnd.g, classColorEnd.b, classColorEnd.a))
-  end
-
-  for i=1, MAX_PARTY_MEMBERS do
-    local PartyMemberFrame = PartyFrame["MemberFrame" .. i]
-    if PartyMemberFrame then
-      self:HookFunc(PartyMemberFrame, "ToPlayerArt", on_to_player_art)
-      on_to_player_art(PartyMemberFrame)
-    end
-  end
+  self:HookFunc(PartyFrame, "InitializePartyMemberFrames", function()
+    self:HookMemberFrames()
+  end)
+  self:HookMemberFrames()
 end
 
 function module:OnDisable()
   self:DisableHooks()
-  for i=1, MAX_PARTY_MEMBERS do
-    local PartyMemberFrame = PartyFrame["MemberFrame" .. i]
-    if PartyMemberFrame then
-      local hp_texture = PartyMemberFrame.HealthBarContainer.HealthBar.HealthBarTexture
-      hp_texture:SetAtlas("UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health", TextureKitConstants.UseAtlasSize)
-      hp_texture:SetVertexColor(1, 1, 1)
+  for_each_member_frame(function(memberFrame)
+    local texture = get_health_texture(memberFrame)
+    if memberFrame.state == "vehicle" then
+      texture:SetVertexColor(1, 1, 1)
+    elseif memberFrame.frameType == "CharacterFrameOn" then
+      reset_texture(texture, ATLAS_CHARACTER_DEFAULT)
+    else
+      reset_texture(texture, ATLAS_PLAYER_DEFAULT)
     end
-  end
+  end)
 end
-
-
