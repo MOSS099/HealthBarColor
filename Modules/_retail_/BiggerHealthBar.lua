@@ -73,6 +73,20 @@ local resourceBars =
   EvokerEbonMightBar,
 }
 
+-- Blizzard anchors the health texts to the HealthBarsContainer (124x20, PlayerFrame.xml), the health bar
+-- sits at its TOPLEFT. The texts must stay on the container: on temporary max health loss
+-- TempMaxHealthLossMixin:Update_MaxHealthLoss shrinks the health bar's width, texts anchored to the bar
+-- would slide with it (#30). So they are only moved down to the vertical center of the bigger bar.
+local containerHeight = 20
+local biggerHealthBarHeight = 30.5
+local function anchorHealthTexts(yOffset)
+  local player = addonTable.globalUnitVariables.player
+  local container = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
+  player.healthTextLeft:SetPoint("LEFT", container, "LEFT", 2, yOffset)
+  player.healthTextMiddle:SetPoint("CENTER", container, "CENTER", 0, yOffset)
+  player.healthTextRight:SetPoint("RIGHT", container, "RIGHT", -2, yOffset)
+end
+
 local function onToPlayerArt()
   if InCombatLockdown() then
     --Player's health bar is protected.
@@ -97,17 +111,8 @@ local function onToPlayerArt()
 	mask:SetPoint("TOPLEFT",healthBar,-3,7)
 	mask:SetPoint("BOTTOMRIGHT",healthBar,2,-12)
   mask:Show()
-  healthBar:SetHeight(30.5)
-  -- Font since tww the halth text is anchored to the container.
-  local healthTextLeft = addonTable.globalUnitVariables.player.healthTextLeft
-  local healthTextMiddle = addonTable.globalUnitVariables.player.healthTextMiddle
-  local healthTextRight = addonTable.globalUnitVariables.player.healthTextRight
-  local rel_region = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
-  --local point, rel_region, rel_point, off_x, off_y = text:GetPoint(1) -- offset is a secret value so no calculation here.
-  --print(point, rel_region:GetDebugName(), rel_point, off_x, off_y)
-  healthTextLeft:SetPoint("LEFT", rel_region, "LEFT", 2, -5)
-  healthTextMiddle:SetPoint("CENTER", rel_region, "CENTER", 0, -5)
-  healthTextRight:SetPoint("RIGHT", rel_region, "RIGHT", -2, -5)
+  healthBar:SetHeight(biggerHealthBarHeight)
+  anchorHealthTexts((containerHeight - biggerHealthBarHeight) / 2)
 end
 
 local function onToVehicleArt()
@@ -168,7 +173,8 @@ function module:OnDisable()
   end
   AlternatePowerBar:RegisterEvent("UNIT_DISPLAYPOWER")
 
-	healthBar:SetHeight(20)
+	healthBar:SetHeight(containerHeight)
+  anchorHealthTexts(0)
   for _, statusBar in pairs(resourceBars) do
     statusBar:SetAlpha(1)
   end

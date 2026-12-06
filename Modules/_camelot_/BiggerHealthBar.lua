@@ -105,12 +105,26 @@ local function applyHealthBarFill()
   end
 end
 
--- Blizzard anchors the health texts to the HealthBarsContainer, which keeps its default size.
-local function anchorHealthTexts(region)
+-- Blizzard anchors the health texts to the HealthBarsContainer (124x15, PlayerFrame_UpdateHealthBarVisuals).
+-- They must stay on the container: on temporary max health loss TempMaxHealthLossMixin:Update_MaxHealthLoss
+-- shrinks the health bar's width, texts anchored to the bar would slide with it (#30).
+-- So the bigger bar's geometry is converted into container offsets instead.
+local containerSize = {124, 15}
+local function anchorHealthTexts(leftX, centerY, rightX)
   local player = addonTable.globalUnitVariables.player
-  player.healthTextLeft:SetPoint("LEFT", region, "LEFT", 2, 0)
-  player.healthTextMiddle:SetPoint("CENTER", region, "CENTER", 0, 0)
-  player.healthTextRight:SetPoint("RIGHT", region, "RIGHT", -2, 0)
+  local container = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
+  player.healthTextLeft:SetPoint("LEFT", container, "LEFT", 2 + leftX, centerY)
+  player.healthTextMiddle:SetPoint("CENTER", container, "CENTER", (leftX + rightX) / 2, centerY)
+  player.healthTextRight:SetPoint("RIGHT", container, "RIGHT", -2 + rightX, centerY)
+end
+
+-- Offsets of the bigger bar's left edge, vertical center and right edge from the container's
+-- LEFT / CENTER / RIGHT points.
+local function anchorHealthTextsToBiggerHealthBar()
+  local barX, barY = unpack(layout.healthBarTopLeft)
+  local barWidth, barHeight = unpack(layout.healthBarSize)
+  local containerWidth, containerHeight = unpack(containerSize)
+  anchorHealthTexts(barX, barY - barHeight / 2 + containerHeight / 2, barX + barWidth - containerWidth)
 end
 
 local function onToPlayerArt()
@@ -145,7 +159,7 @@ local function onToPlayerArt()
   mask:SetPoint("TOPLEFT", healthBar, "TOPLEFT", unpack(layout.maskTopLeft))
   mask:SetSize(unpack(layout.maskSize))
   mask:Show()
-  anchorHealthTexts(healthBar)
+  anchorHealthTextsToBiggerHealthBar()
   applyHealthBarFill()
 end
 
@@ -217,7 +231,7 @@ function module:OnDisable()
   healthBar:ClearAllPoints()
   healthBar:SetPoint("TOPLEFT", healthBarsContainer, "TOPLEFT", 0, 3)
   healthBar:SetSize(unpack(layout.defaultHealthBarSize))
-  anchorHealthTexts(healthBarsContainer)
+  anchorHealthTexts(0, 0, 0)
   if not isTexturesModuleEnabled() then
     healthBar:GetStatusBarTexture():SetAtlas(textures.healthBarFill.defaultAtlas)
   end
