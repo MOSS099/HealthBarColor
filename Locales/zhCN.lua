@@ -120,6 +120,9 @@ L["Glow_desc"] = "隐藏或重新着色单位名称下方的声望光晕。"
 --BiggerHealthBar for retail
 L["BiggerHealthBar_name"] = "增大生命条"
 L["BiggerHealthBar_desc"] = "调整玩家生命条尺寸，覆盖整个内部框体。"
+--BiggerPetHealthBar for retail
+L["BiggerPetHealthBar_name"] = "增大生命条"
+L["BiggerPetHealthBar_desc"] = "调整宠物生命条尺寸，覆盖宠物框体的生命和能量区域。隐藏宠物的能量条。"
 --BiggerHealthBars for classic the plural is not a typo
 L["BiggerHealthBars_name"] = "增大生命条"
 L["BiggerHealthBars_desc"] = "为玩家和目标使用更大的生命条。"

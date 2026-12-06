@@ -165,6 +165,17 @@ for key, unit in pairs(extended_option_units) do
 end
 
 --unit specific settings
+--Pet
+options.args.HealthBarColor_pet.args["BiggerPetHealthBar"] =
+{
+  hidden = not addonTable.isRetail,
+  order = 4,
+  name = L["BiggerPetHealthBar_name"],
+  desc = L["BiggerPetHealthBar_desc"],
+  type = "toggle",
+  get = "GetModuleStatus",
+  set = "SetModuleStatus",
+}
 --Player
 options.args.HealthBarColor_player.args["BiggerHealthBar"] =
 {

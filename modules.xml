@@ -10,6 +10,7 @@
   <Script file="Modules\_shared_\MinimapButton.lua"/>
 <!--_retail_-->
   <Script file="Modules\_retail_\BiggerHealthBar.lua"/>
+  <Script file="Modules\_retail_\BiggerPetHealthBar.lua"/>
   <Script file="Modules\_retail_\Glow.lua"/>
   <Script file="Modules\_retail_\HideClassPowerBar.lua"/>
   <!--

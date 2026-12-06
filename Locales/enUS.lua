@@ -119,6 +119,9 @@ L["Glow_desc"] = "Hide or recolor the Reputation Color (the glow beneath the uni
 --BiggerHealthBar for retail
 L["BiggerHealthBar_name"] = "BiggerHealthBar"
 L["BiggerHealthBar_desc"] = "Resizes the player's health bar to cover the entire inner player frame."
+--BiggerPetHealthBar for retail
+L["BiggerPetHealthBar_name"] = "BiggerHealthBar"
+L["BiggerPetHealthBar_desc"] = "Resizes the pet's health bar to cover the health and power area of the pet frame. Hides the pet's power bar."
 --BiggerHealthBars for classic the plural is not a typo
 L["BiggerHealthBars_name"] = "BiggerHealthBars"
 L["BiggerHealthBars_desc"] = "Use larger health bars for player and target frames."
