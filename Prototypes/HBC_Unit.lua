@@ -11,7 +11,8 @@ local math_ceil = math.ceil
 
 -- 12.1: UnitClass returns a secret string when the unit's identity is secret.
 -- Secret values must never be used as table keys, so the class token is only
--- kept when it is safe to index the color tables with it.
+-- kept when it is safe to index the color tables with it. For a secret token the unit
+-- keeps Blizzard's class color instead (secretClassColor, see addon:GetSecretClassColor).
 local isSecret = issecretvalue or function() return false end
 --[[
   colorStart / colorEnd are used for Statusbar gradients while color is used when a gradient is not possible.
@@ -22,6 +23,9 @@ local hbc_unit =
   UnitId = "player",
   isPlayer = true,
   class = "PRIEST",
+  -- ColorMixin with secret RGB values, only set while class is false because the token is secret.
+  ---@type ColorMixin|false
+  secretClassColor = false,
   healthBarDesaturated = false,
   powerToken = "MANA",
   --healthBar
@@ -58,9 +62,19 @@ function hbc_unit:GetUnitDataFull()
   if addonTable.isRetail then
     self.isPlayer = self.isPlayer or UnitInPartyIsAI(self.UnitId)
   end
-  local class = self.isPlayer and select(2, UnitClass(self.UnitId)) or nil
+  local class
+  if self.isPlayer then
+    class = select(2, UnitClass(self.UnitId))
+  end
+  -- Check for a secret first: a secret token must not be compared or tested.
   -- false instead of nil, otherwise the metatable's default class would be read back.
-  self.class = (class ~= nil and not isSecret(class)) and class or false
+  if isSecret(class) then
+    self.class = false
+    self.secretClassColor = addon:GetSecretClassColor(class)
+  else
+    self.class = class or false
+    self.secretClassColor = false
+  end
   -- reaction
   local reaction = UnitReaction("player", self.UnitId)
   if reaction == 2 then
@@ -185,7 +199,7 @@ function hbc_unit:SetHealthBarToCustomColor(startColor, endColor)
 end
 
 function hbc_unit:SetHealthBarToClassColor()
-  if not self.class then
+  if not self.class and not self.secretClassColor then
     self:SetHealthBarToReactionColor()
     return
   end
@@ -195,7 +209,12 @@ function hbc_unit:SetHealthBarToClassColor()
   if not self.healthBarPreparedForColoring then
     self:PrepareHealthBarForColoring()
   end
-  self.healthBarTexture:SetGradient("HORIZONTAL", addonTable.colorMixins.classColors[self.class].classColorStart, addonTable.colorMixins.classColors[self.class].classColorEnd)
+  if self.class then
+    self.healthBarTexture:SetGradient("HORIZONTAL", addonTable.colorMixins.classColors[self.class].classColorStart, addonTable.colorMixins.classColors[self.class].classColorEnd)
+  else
+    -- SetGradient refuses secret colors, so a secret class gets a flat bar.
+    self.healthBarTexture:SetVertexColor(self.secretClassColor:GetRGB())
+  end
 end
 
 function hbc_unit:SetHealthBarToDebuffColor(color)
@@ -252,6 +271,17 @@ function hbc_unit:SetPowerBarTexture(path)
   self.powerBar:SetStatusBarTexture(path)
 end
 
+-- Class color for texts and the glow. The values are secret when the class token is secret.
+-- Only call when unit.class or unit.secretClassColor is set.
+local function get_class_color_rgba(unit)
+  if unit.class then
+    local color = addonTable.classColors[unit.class].classColor
+    return color.r, color.g, color.b, color.a
+  end
+  local r, g, b = unit.secretClassColor:GetRGB()
+  return r, g, b, 1
+end
+
 --[[
   Name Text
   ]]
@@ -261,12 +291,11 @@ function hbc_unit:SetNameFont(font, fontSize, outlinemode)
 end
 
 function hbc_unit:SetNameToClassColor()
-  if not self.class then
+  if not self.class and not self.secretClassColor then
     self:SetNameToReactionColor()
     return
   end
-  local color = addonTable.classColors[self.class].classColor
-  self.nameText:SetTextColor(color.r, color.g, color.b, color.a)
+  self.nameText:SetTextColor(get_class_color_rgba(self))
 end
 
 function hbc_unit:SetNameToReactionColor()
@@ -295,11 +324,11 @@ function hbc_unit:SetHealthTextFont(font, fontSize, outlinemode)
 end
 
 function hbc_unit:SetHealthTextToClassColor()
-  if not self.class then
+  if not self.class and not self.secretClassColor then
     self:SetHealthTextToReactionColor()
     return
   end
-  local color = addonTable.classColors[self.class].classColor
+  local r, g, b, a = get_class_color_rgba(self)
   for _, text in pairs(
     {
       self.healthTextLeft,
@@ -307,7 +336,7 @@ function hbc_unit:SetHealthTextToClassColor()
       self.healthTextRight
     }
   ) do
-    text:SetTextColor(color.r, color.g, color.b, color.a)
+    text:SetTextColor(r, g, b, a)
   end
 end
 
@@ -353,11 +382,11 @@ function hbc_unit:SetPowerTextFont(font, fontSize, outlinemode)
 end
 
 function hbc_unit:SetPowerTextToClassColor()
-  if not self.class then
+  if not self.class and not self.secretClassColor then
     self:SetPowerTextToReactionColor()
     return
   end
-  local color = addonTable.classColors[self.class].classColor
+  local r, g, b, a = get_class_color_rgba(self)
   for _, text in pairs(
     {
       self.powerBarTextLeft,
@@ -365,7 +394,7 @@ function hbc_unit:SetPowerTextToClassColor()
       self.powerBarTextRight
     }
   ) do
-    text:SetTextColor(color.r, color.g, color.b, color.a)
+    text:SetTextColor(r, g, b, a)
   end
 end
 
@@ -450,12 +479,11 @@ end
 
 --Glow
 function hbc_unit:SetGlowToClassColor()
-  if not self.class then
+  if not self.class and not self.secretClassColor then
     self:SetGlowToReactionColor()
     return
   end
-  local color = addonTable.classColors[self.class].classColor
-  self.glowTexture:SetVertexColor(color.r, color.g, color.b, color.a)
+  self.glowTexture:SetVertexColor(get_class_color_rgba(self))
 end
 
 function hbc_unit:SetGlowToReactionColor()

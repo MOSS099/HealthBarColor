@@ -41,9 +41,21 @@ end
 local function apply_class_color(memberFrame, statusAtlas, defaultAtlas)
   local texture = get_health_texture(memberFrame)
   local class = select(2, UnitClass(memberFrame.unit))
-  local colors = class and not isSecret(class) and addonTable.colorMixins.classColors[class]
+  -- Check for a secret first: a secret token must not be compared or tested.
+  if isSecret(class) then
+    local color = addon:GetSecretClassColor(class)
+    if not color then
+      reset_texture(texture, defaultAtlas)
+      return
+    end
+    -- SetGradient refuses secret colors, so a secret class gets a flat bar in Blizzard's class color.
+    texture:SetAtlas(statusAtlas, TextureKitConstants.UseAtlasSize)
+    texture:SetVertexColor(color:GetRGB())
+    return
+  end
+  local colors = class and addonTable.colorMixins.classColors[class]
   if not colors then
-    -- Unknown or secret class: fall back to Blizzard's look instead of keeping a previous member's color.
+    -- Unknown class: fall back to Blizzard's look instead of keeping a previous member's color.
     reset_texture(texture, defaultAtlas)
     return
   end
