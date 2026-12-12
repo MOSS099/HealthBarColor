@@ -1,4 +1,8 @@
 # **Changelog**
+### Version [3.9.1] - 2026-12-12
+#### Fixes
+* Players whose class is hidden by the Midnight API restrictions (e.g. enemy players in PvP) are shown in their class color again instead of the reaction color. These use Blizzard's class colors without a gradient.
+
 ### Version [3.9.0] - 2026-12-06
 #### Added
 * BiggerHealthBar for the pet frame (retail and Forever): the pet's health bar covers the health and power area, the power bar is hidden. Enable it in the pet section of the HealthBars tab.
