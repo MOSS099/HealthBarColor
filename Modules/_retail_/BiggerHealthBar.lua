@@ -1,3 +1,10 @@
+--[[
+  BiggerHealthBar (retail): the player's health bar covers the health and mana area of the player frame.
+
+  An own bar (Prototypes\ReplacementHealthBar.lua) is shown instead of Blizzard's protected health bar, which
+  Blizzard resizes in combat on art changes (vehicle, alternate power bar on druid shape shift). The art changes
+  are followed with combat safe operations only, so the vehicle UI and the alternate power bar keep working.
+]]
 local _, addonTable = ...
 local addon = addonTable.addon
 
@@ -50,17 +57,6 @@ local textures =
       0.3056640625, -- bottom
     },
   },
-  healthBarMask =
-  {
-    path = addonTable.texturePaths.biggerHealthBarMask,
-    coords =
-    {
-      2/128, --left
-      126/128, --right
-      15/64, --top
-      52/64, -- bottom
-    },
-  },
 }
 
 local resourceBars =
@@ -73,110 +69,149 @@ local resourceBars =
   EvokerEbonMightBar,
 }
 
--- Blizzard anchors the health texts to the HealthBarsContainer (124x20, PlayerFrame.xml), the health bar
--- sits at its TOPLEFT. The texts must stay on the container: on temporary max health loss
--- TempMaxHealthLossMixin:Update_MaxHealthLoss shrinks the health bar's width, texts anchored to the bar
--- would slide with it (#30). So they are only moved down to the vertical center of the bigger bar.
-local containerHeight = 20
-local biggerHealthBarHeight = 30.5
-local function anchorHealthTexts(yOffset)
-  local player = addonTable.globalUnitVariables.player
-  local container = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
-  player.healthTextLeft:SetPoint("LEFT", container, "LEFT", 2, yOffset)
-  player.healthTextMiddle:SetPoint("CENTER", container, "CENTER", 0, yOffset)
-  player.healthTextRight:SetPoint("RIGHT", container, "RIGHT", -2, yOffset)
+local function getHealthBarsContainer()
+  return PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
 end
 
+-- Player art (PlayerFrame_UpdateHealthBarVisuals): HealthBarsContainer 124x19 at TOPLEFT 85,-41, Blizzard's
+-- health bar at its TOPLEFT. The bigger bar starts there and covers the mana bar below it.
+local function getLayout()
+  return
+  {
+    anchor = { "TOPLEFT", getHealthBarsContainer(), "TOPLEFT", 0, 0 },
+    size = { 124, 30.5 },
+    mask =
+    {
+      texture = addonTable.texturePaths.biggerHealthBarMask,
+      topLeft = { -3, 7 },
+      bottomRight = { 2, -12 },
+    },
+    fillAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health",
+    -- PlayerFrameBarSegmentTemplate
+    predictionFillAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health-Status",
+    -- PlayerFrame.xml
+    tempMaxHealthLoss =
+    {
+      fillAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss",
+      divider =
+      {
+        atlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss-Divider",
+        maskAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss-Divider-Mask",
+        shadowAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss-Divider-Shadow",
+        -- Blizzard's health bar (PlayerFrame_UpdateHealthBarVisuals).
+        barHeight = 19,
+      },
+    },
+  }
+end
+
+local replacement
+
+-- PlayerFrame.state is set by PlayerFrame_ToVehicleArt / PlayerFrame_ToPlayerArt.
+local function isVehicleArt()
+  return PlayerFrame.state == "vehicle"
+end
+
+local function applyFrameArt()
+  local container = PlayerFrame.PlayerFrameContainer
+  local frameTexture, frameFlash = textures.frameTexture, textures.frameFlash
+  local region = container.FrameTexture
+  if PlayerFrame.activeAlternatePowerBar then
+    frameTexture, frameFlash = textures.alternateFrameTexture, textures.alternateFrameFlash
+    region = container.AlternatePowerFrameTexture
+  end
+  region:SetTexture(frameTexture.path)
+  region:SetTexCoord(unpack(frameTexture.coords))
+  container.FrameFlash:SetTexture(frameFlash.path)
+  container.FrameFlash:SetTexCoord(unpack(frameFlash.coords))
+end
+
+-- Combat safe, also called for druid shape shifts (PlayerFrame_OnAlternatePowerBarEnabled / Disabled).
 local function onToPlayerArt()
-  if InCombatLockdown() then
-    --Player's health bar is protected.
-    addon:DelayUntilAfterCombat(onToPlayerArt)
+  applyFrameArt()
+  for _, statusBar in pairs(resourceBars) do
+    statusBar:SetAlpha(0) -- hiding it can cause taint
+  end
+  replacement:ShowReplacement()
+end
+
+-- Combat safe. The vehicle art has its own health and mana bar layout, so Blizzard's bars are shown.
+local function onToVehicleArt()
+  -- Tex coords survive SetAtlas, the vehicle flash atlas would keep the ones of the bigger flash texture.
+  PlayerFrame.PlayerFrameContainer.FrameFlash:SetTexCoord(0, 1, 0, 1)
+  -- Shows the vehicle's power.
+  addonTable.globalUnitVariables.player.powerBar:SetAlpha(1)
+  replacement:ShowBlizzard()
+end
+
+local function restoreDefaultArt()
+  local container = PlayerFrame.PlayerFrameContainer
+  container.FrameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn")
+  container.FrameTexture:SetTexCoord(0, 1, 0, 1)
+  container.AlternatePowerFrameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-ClassResource")
+  container.AlternatePowerFrameTexture:SetTexCoord(0, 1, 0, 1)
+  local frameFlash = container.FrameFlash
+  if not isVehicleArt() then
+    -- Same atlases as PlayerFrame_UpdateFlashTextureVisuals.
+    local flashAtlas = PlayerFrame.activeAlternatePowerBar and "UI-HUD-UnitFrame-Player-PortraitOn-ClassResource-InCombat" or "UI-HUD-UnitFrame-Player-PortraitOn-InCombat"
+    frameFlash:SetAtlas(flashAtlas, TextureKitConstants.UseAtlasSize)
+  end
+  frameFlash:SetTexCoord(0, 1, 0, 1)
+end
+
+local function setup()
+  -- Can run delayed after combat, the module may have been disabled in the meantime.
+  if not module:IsEnabled() then
     return
   end
-  local isAlterntePowerFrame = PlayerFrame.activeAlternatePowerBar
-	local frameTexture = isAlterntePowerFrame and PlayerFrame.PlayerFrameContainer.AlternatePowerFrameTexture or PlayerFrame.PlayerFrameContainer.FrameTexture
-  local frameFlash =  PlayerFrame.PlayerFrameContainer.FrameFlash
-  frameTexture:SetTexture(textures.frameTexture.path)
-  frameFlash:SetTexture(textures.frameFlash.path)
-  if isAlterntePowerFrame then
-    frameTexture:SetTexCoord(unpack(textures.alternateFrameTexture.coords))
-    frameFlash:SetTexCoord(unpack(textures.alternateFrameFlash.coords))
-  else
-    frameTexture:SetTexCoord(unpack(textures.frameTexture.coords))
-    frameFlash:SetTexCoord(unpack(textures.frameFlash.coords))
-  end
-  local mask = addonTable.globalUnitVariables.player.healthBarMask
-  local healthBar = addonTable.globalUnitVariables.player.healthBar
-	mask:SetTexture(textures.healthBarMask.path)
-	mask:SetPoint("TOPLEFT",healthBar,-3,7)
-	mask:SetPoint("BOTTOMRIGHT",healthBar,2,-12)
-  mask:Show()
-  healthBar:SetHeight(biggerHealthBarHeight)
-  anchorHealthTexts((containerHeight - biggerHealthBarHeight) / 2)
-end
+  local container = getHealthBarsContainer()
+  replacement = addon:GetReplacementHealthBar(addon:GetUnit("player"))
+  -- Both follow the geometry of Blizzard's bar, the replacement shows its own.
+  replacement:AddBlizzardRegions(container.PlayerFrameTempMaxHealthLoss, container.TempMaxHealthLossDivider)
+  replacement:SetLayout(getLayout())
+  replacement:Activate()
 
-local function onToVehicleArt()
-  PlayerFrame.PlayerFrameContainer.FrameFlash:SetTexCoord(0,1,0,1)
-  addonTable.globalUnitVariables.player.healthBarMask:Hide()
-end
-
-function module:OnEnable()
-  self:HookFunc("PlayerFrame_ToPlayerArt", onToPlayerArt)
-  self:HookFunc("PlayerFrame_ToVehicleArt", onToVehicleArt)
-
-  -- This will avoid distorting the vehicle art when entering a vehicle but as a trade off there is no vehicle art :D. Worth it for me.
-  for _, event in pairs({
-    "UNIT_ENTERED_VEHICLE",
-    "UNIT_EXITING_VEHICLE",
-    "UNIT_EXITED_VEHICLE",
-  }) do
-    PlayerFrame:UnregisterEvent(event)
-  end
-  -- This will avoid changing the bar art on druid shape shift.
-  AlternatePowerBar:UnregisterEvent("UNIT_DISPLAYPOWER")
-
+  module:HookFunc("PlayerFrame_ToPlayerArt", onToPlayerArt)
+  module:HookFunc("PlayerFrame_ToVehicleArt", onToVehicleArt)
   for _, statusBar in pairs(resourceBars) do
-    statusBar:SetAlpha(0) --hiding it can cause taint
-    self:HookScript(statusBar, "OnShow", function()
-      statusBar:SetAlpha(0)
+    module:HookScript(statusBar, "OnShow", function()
+      if not isVehicleArt() then
+        statusBar:SetAlpha(0)
+      end
     end)
   end
-  onToPlayerArt()
+  if isVehicleArt() then
+    onToVehicleArt()
+  else
+    onToPlayerArt()
+  end
 end
 
-function module:OnDisable()
-	self:DisableHooks()
-  local isAlterntePowerFrame = PlayerFrame.activeAlternatePowerBar
-	local frameTexture = isAlterntePowerFrame and PlayerFrame.PlayerFrameContainer.AlternatePowerFrameTexture or PlayerFrame.PlayerFrameContainer.FrameTexture
-  local frameFlash =  PlayerFrame.PlayerFrameContainer.FrameFlash
-  local mask = addonTable.globalUnitVariables.player.healthBarMask
-  local healthBar = addonTable.globalUnitVariables.player.healthBar
-  if isAlterntePowerFrame then
-		frameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-ClassResource")
-    frameTexture:SetTexCoord(0,1,0,1)
-		frameFlash:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-ClassResource-InCombat")
-    frameFlash:SetTexCoord(0,1,0,1)
-	else
-		frameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn")
-    frameTexture:SetTexCoord(0,1,0,1)
-		frameFlash:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-InCombat")
-    frameFlash:SetTexCoord(0,1,0,1)
-	end
-  mask:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health-Mask")
-
-  for _, event in pairs({
-    "UNIT_ENTERED_VEHICLE",
-    "UNIT_EXITING_VEHICLE",
-    "UNIT_EXITED_VEHICLE",
-  }) do
-    PlayerFrame:RegisterEvent(event)
+local function teardown()
+  if module:IsEnabled() or not replacement then
+    return
   end
-  AlternatePowerBar:RegisterEvent("UNIT_DISPLAYPOWER")
-
-	healthBar:SetHeight(containerHeight)
-  anchorHealthTexts(0)
+  replacement:Deactivate()
+  restoreDefaultArt()
   for _, statusBar in pairs(resourceBars) do
     statusBar:SetAlpha(1)
   end
 end
 
+function module:OnEnable()
+  -- The replacement bar is created on and the health texts are moved from protected Blizzard frames.
+  if InCombatLockdown() then
+    addon:DelayUntilAfterCombat(setup)
+    return
+  end
+  setup()
+end
+
+function module:OnDisable()
+  self:DisableHooks()
+  if InCombatLockdown() then
+    addon:DelayUntilAfterCombat(teardown)
+    return
+  end
+  teardown()
+end

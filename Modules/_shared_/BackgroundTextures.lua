@@ -10,20 +10,31 @@ function module:OnEnable()
   local color = dbObj.color
   local hbc_units = addon:GetAllUnits()
   for _, hbc_unit in pairs(hbc_units) do
+    local healthBar = hbc_unit.healthBar
     if not hbc_unit.backgroundFrame then
-      hbc_unit.backgroundFrame = CreateFrame("Frame", nil, hbc_unit.healthBar)
-      --Setting the frame strata like this is important so that the background texture is not placed behind the semi-transparent background of the unit frame.
-      hbc_unit.backgroundFrame:SetFrameStrata(hbc_unit.healthBar:GetFrameStrata())
-      hbc_unit.backgroundFrame:SetFrameLevel(hbc_unit.healthBar:GetFrameLevel()-1)
-      hbc_unit.backgroundFrame:SetAllPoints(hbc_unit.healthBar)
+      hbc_unit.backgroundFrame = CreateFrame("Frame", nil, healthBar)
     end
+    -- healthBar is swapped while a ReplacementHealthBar (retail) is active, the background moves to the current one.
+    local backgroundFrame = hbc_unit.backgroundFrame
+    backgroundFrame:SetParent(healthBar)
+    --Setting the frame strata like this is important so that the background texture is not placed behind the semi-transparent background of the unit frame.
+    backgroundFrame:SetFrameStrata(healthBar:GetFrameStrata())
+    backgroundFrame:SetFrameLevel(healthBar:GetFrameLevel()-1)
+    backgroundFrame:ClearAllPoints()
+    backgroundFrame:SetAllPoints(healthBar)
     if not hbc_unit.backgroundTexture then
-      hbc_unit.backgroundTexture = hbc_unit.backgroundFrame:CreateTexture()
-      local mask = hbc_unit.healthBarMask
+      hbc_unit.backgroundTexture = backgroundFrame:CreateTexture()
+      hbc_unit.backgroundTexture:SetAllPoints(backgroundFrame)
+    end
+    local mask = hbc_unit.healthBarMask
+    if hbc_unit.backgroundTextureMask ~= mask then
+      if hbc_unit.backgroundTextureMask then
+        hbc_unit.backgroundTexture:RemoveMaskTexture(hbc_unit.backgroundTextureMask)
+      end
       if mask then
         hbc_unit.backgroundTexture:AddMaskTexture(mask)
       end
-      hbc_unit.backgroundTexture:SetAllPoints(hbc_unit.backgroundFrame)
+      hbc_unit.backgroundTextureMask = mask
     end
     hbc_unit.backgroundTexture:SetTexture(pathToTexture)
     hbc_unit.backgroundTexture:SetVertexColor(color.r, color.g, color.b, color.a)

@@ -178,6 +178,12 @@ else
   end
 end
 
+-- Blizzard's health bar, also while a ReplacementHealthBar (retail) is the unit's healthBar.
+function hbc_unit:GetBlizzardHealthBar()
+  local replacement = self.replacementHealthBar
+  return replacement and replacement.blizzardBar or self.healthBar
+end
+
 function hbc_unit:RestorePowerBarToDefault()
   self.powerBarTexture:SetDesaturation(0)
   self.powerBar:SetStatusBarColor(1, 1, 1)

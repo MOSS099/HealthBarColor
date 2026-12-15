@@ -43,12 +43,22 @@ function module:OnEnable()
   end
 end
 
+-- At the end of the overabsorb fill.
+local function anchorGlow(glow, texture)
+  glow:ClearAllPoints()
+  glow:SetPoint("TOPLEFT", texture, "TOPRIGHT", -3, 0)
+  glow:SetPoint("BOTTOMLEFT", texture, "BOTTOMRIGHT", -3, 0)
+end
+
 function module:SetupOverabsorbBar(hbc_unit)
   if not hbc_unit.overabsorbBar then
     hbc_unit.overabsorbBar = CreateFrame("StatusBar", nil, hbc_unit.healthBar)
   end
 
   local bar = hbc_unit.overabsorbBar
+  -- healthBar is swapped while a ReplacementHealthBar is active, the bar moves to the current one.
+  bar:SetParent(hbc_unit.healthBar)
+  bar:SetFrameLevel(hbc_unit.healthBar:GetFrameLevel() + 1)
   -- Span only the health fill, so the bar's width scales with currentHealth / maxHealth.
   bar:ClearAllPoints()
   bar:SetPoint("TOPLEFT", hbc_unit.healthBar, "TOPLEFT")
@@ -62,15 +72,21 @@ function module:SetupOverabsorbBar(hbc_unit)
   texture:SetVertTile(true)
   bar:SetStatusBarColor(overAbsorbBarColor.r, overAbsorbBarColor.g, overAbsorbBarColor.b, overAbsorbBarColor.a)
 
-  local glow = hbc_unit.overAbsorbGlow
-  glow:ClearAllPoints()
-  glow:SetPoint("TOPLEFT", texture, "TOPRIGHT", -3, 0)
-  glow:SetPoint("BOTTOMLEFT", texture, "BOTTOMRIGHT", -3, 0)
+  local replacement = hbc_unit.replacementHealthBar
+  if replacement and replacement:IsActive() then
+    -- The replacement has its own glow, Blizzard's stays on Blizzard's hidden bar.
+    -- The health texts are in the replacement's text layer.
+    anchorGlow(replacement.overAbsorbGlow, texture)
+    return
+  end
+
+  anchorGlow(hbc_unit.overAbsorbGlow, texture)
 
   if not hbc_unit.textOverlay then
     hbc_unit.textOverlay = CreateFrame("Frame", nil, hbc_unit.healthBar)
   end
   local overlay = hbc_unit.textOverlay
+  overlay:SetParent(hbc_unit.healthBar)
   overlay:SetAllPoints(hbc_unit.healthBar)
   overlay:SetFrameLevel(bar:GetFrameLevel() + 1)
   for _, fontString in ipairs({hbc_unit.healthTextLeft, hbc_unit.healthTextMiddle, hbc_unit.healthTextRight}) do
@@ -89,8 +105,13 @@ function module:OnDisable()
     end
 
     local glow = hbc_unit.overAbsorbGlow
+    local blizzardBar = hbc_unit:GetBlizzardHealthBar()
 		glow:ClearAllPoints()
-		glow:SetPoint("TOPLEFT", hbc_unit.healthBar, "TOPRIGHT", -7, 0)
-		glow:SetPoint("BOTTOMLEFT", hbc_unit.healthBar, "BOTTOMRIGHT", -7, 0)
+		glow:SetPoint("TOPLEFT", blizzardBar, "TOPRIGHT", -7, 0)
+		glow:SetPoint("BOTTOMLEFT", blizzardBar, "BOTTOMRIGHT", -7, 0)
+
+    if hbc_unit.replacementHealthBar then
+      hbc_unit.replacementHealthBar:ResetOverAbsorbGlow()
+    end
   end
 end

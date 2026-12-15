@@ -1,8 +1,14 @@
--- BiggerHealthBar for WoW Forever (game type "camelot").
--- Forever overrides PlayerFrame_UpdateHealthBarVisuals / PlayerFrame_UpdateFlashTextureVisuals
--- (Blizzard_UnitFrame/Camelot/PlayerFrame.lua) with its own layout and frame art,
--- so this module uses its own textures and geometry instead of the retail one.
--- Uses the same module name as retail so DB defaults and options are shared.
+--[[
+  BiggerHealthBar for WoW Forever (game type "camelot"): the player's health bar covers the health and mana area
+  of the player frame. Uses the same module name as retail so DB defaults and options are shared.
+
+  Same approach as retail (Modules\_retail_\BiggerHealthBar.lua): an own bar (Prototypes\ReplacementHealthBar.lua)
+  is shown instead of Blizzard's protected health bar, and the art changes are followed with combat safe
+  operations only, so the vehicle UI and the alternate power bar keep working.
+  Forever overrides PlayerFrame_UpdateHealthBarVisuals / PlayerFrame_UpdateFlashTextureVisuals
+  (Blizzard_UnitFrame\Camelot\PlayerFrame.lua) with its own layout and frame art, so this module uses its own
+  textures and geometry.
+]]
 local _, addonTable = ...
 local addon = addonTable.addon
 
@@ -31,40 +37,6 @@ local textures =
     path = paths.biggerHealthBarFrameTexture,
     coords = {0, 396/512, 0, 148/256},
   },
-  healthBarMask =
-  {
-    path = paths.biggerHealthBarMask,
-  },
-  -- The default fill atlas has transparent margins (opaque only in 240x26 of 248x40) that leave gaps on the
-  -- bigger bar, so a borderless crop of it is used while the Textures module is off (build_c60_healthbar.py).
-  healthBarFill =
-  {
-    path = paths.biggerHealthBarFill,
-    defaultAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health",
-  },
-}
-
--- Forever layout (see PlayerFrame_UpdateHealthBarVisuals / _UpdateManaBarVisuals in Camelot/PlayerFrame.lua):
--- HealthBarsContainer: 124x15 at TOPLEFT 87,-46; HealthBar: height 20 at container TOPLEFT 0,3 (top = -43).
--- ManaBar: height 10 at TOPLEFT 87,-61 (bottom = -71).
--- The health bar (and its mask) stay anchored inside Blizzard's own anchor chain: anchored directly to
--- FrameTexture the bar disappeared in a test (cause not investigated). So the frame art geometry is
--- converted to container offsets (verified in game with GetRect):
---   PlayerFrame is 232x100, FrameTexture (198x71) is centered -> its TOPLEFT is at 17,-14.5.
---   ClassResource (198x74, centered 1.5px lower) has the same TOPLEFT.
---   HealthBarsContainer TOPLEFT is at 87,-46 (PlayerFrame_UpdateHealthBarVisuals).
---   Merged health/mana field of the art up to the bright bronze: x 143-384, y 62-112 (2x art pixels)
---   -> frame offsets 71.5..192.5, -31..-56.5 -> container offsets 1.5..122.5, 0.5..-25.
-local layout =
-{
-  defaultHealthBarSize = {124, 20}, -- template size
-  -- Relative to HealthBarsContainer TOPLEFT, 0.5 overlap on every side that the mask cuts away.
-  healthBarTopLeft = {1, 1},
-  healthBarSize = {122, 26.5},
-  -- The mask is cut from the frame art (build_c60_mask.py) and uses the frame texture's 512x256 layout:
-  -- full texture size in UI units, its TOPLEFT on the frame's TOPLEFT (17 - 87 - 1, -14.5 + 46 - 1 from the bar).
-  maskSize = {256, 128},
-  maskTopLeft = {-71, 30.5},
 }
 
 -- Only bars that exist on Forever: the retail class bars (Insanity, Stagger, Soul Fragments, Ebon Might) don't.
@@ -76,12 +48,66 @@ for _, bar in pairs({
   resourceBars[#resourceBars + 1] = bar
 end
 
-local vehicleEvents =
-{
-  "UNIT_ENTERED_VEHICLE",
-  "UNIT_EXITING_VEHICLE",
-  "UNIT_EXITED_VEHICLE",
-}
+local function getHealthBarsContainer()
+  return PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
+end
+
+-- Forever layout (see PlayerFrame_UpdateHealthBarVisuals / _UpdateManaBarVisuals in Camelot/PlayerFrame.lua):
+-- HealthBarsContainer: 124x15 at TOPLEFT 87,-46; HealthBar: height 20 at container TOPLEFT 0,3 (top = -43).
+-- ManaBar: height 10 at TOPLEFT 87,-61 (bottom = -71).
+-- The bar stays anchored inside Blizzard's own anchor chain: anchored directly to FrameTexture the bar disappeared
+-- in a test (cause not investigated). So the frame art geometry is converted to container offsets (verified in
+-- game with GetRect):
+--   PlayerFrame is 232x100, FrameTexture (198x71) is centered -> its TOPLEFT is at 17,-14.5.
+--   ClassResource (198x74, centered 1.5px lower) has the same TOPLEFT.
+--   HealthBarsContainer TOPLEFT is at 87,-46 (PlayerFrame_UpdateHealthBarVisuals).
+--   Merged health/mana field of the art up to the bright bronze: x 143-384, y 62-112 (2x art pixels)
+--   -> frame offsets 71.5..192.5, -31..-56.5 -> container offsets 1.5..122.5, 0.5..-25.
+local function getLayout()
+  return
+  {
+    -- 0.5 overlap on every side that the mask cuts away.
+    anchor = { "TOPLEFT", getHealthBarsContainer(), "TOPLEFT", 1, 1 },
+    size = { 122, 26.5 },
+    -- Cut from the frame art (build_c60_mask.py) in the frame texture's 512x256 layout: full texture size in UI
+    -- units, its TOPLEFT on the frame's TOPLEFT (17 - 87 - 1, -14.5 + 46 - 1 from the bar).
+    mask =
+    {
+      texture = paths.biggerHealthBarMask,
+      topLeft = { -71, 30.5 },
+      size = { 256, 128 },
+    },
+    -- Blizzard's fill atlas has transparent margins (opaque only in 240x26 of 248x40) that leave gaps on the
+    -- bigger bar, so a borderless crop of it is used while the Textures module is off (build_c60_healthbar.py).
+    fillTexture = paths.biggerHealthBarFill,
+    -- The segment atlas of PlayerFrameBarSegmentTemplate has the same margins, so a crop of it is used as well
+    -- (build_c60_status.ps1). Its rounded corners are cut off too: segments start and end in the middle of the bar,
+    -- where the mask does not hide them. Only the bright right half of its gradient is used: Blizzard shows the
+    -- gradient at the segment's position, a StatusBar always shows the texture's left end.
+    predictionFillTexture = paths.biggerHealthBarPredictionFill,
+    -- PlayerFrame.xml (shared with retail). These atlases are in file 4642466 and have no margins: the fill
+    -- (248x40 at 637,461) is opaque apart from the top row and the rounded top right corner, which the mask cuts away.
+    tempMaxHealthLoss =
+    {
+      fillAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss",
+      divider =
+      {
+        atlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss-Divider",
+        maskAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss-Divider-Mask",
+        shadowAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-TempHPLoss-Divider-Shadow",
+        -- Blizzard's health bar (PlayerFrame_UpdateHealthBarVisuals).
+        barHeight = 20,
+      },
+    },
+  }
+end
+
+local replacement
+
+-- PlayerFrame.state is set by PlayerFrame_ToVehicleArt / PlayerFrame_ToPlayerArt.
+local function isVehicleArt()
+  return PlayerFrame.state == "vehicle"
+end
 
 -- Falls back to the Blizzard atlas if the custom texture could not be set.
 local function applyTexture(region, texture, fallbackAtlas)
@@ -93,150 +119,102 @@ local function applyTexture(region, texture, fallbackAtlas)
   end
 end
 
--- The Textures module sets its own (borderless) fill and wins while it is enabled.
-local function isTexturesModuleEnabled()
-  local texturesModule = addon:GetModule("Textures", true)
-  return texturesModule and texturesModule:IsEnabled()
-end
-
-local function applyHealthBarFill()
-  if not isTexturesModuleEnabled() then
-    addonTable.globalUnitVariables.player.healthBar:SetStatusBarTexture(textures.healthBarFill.path)
-  end
-end
-
--- Blizzard anchors the health texts to the HealthBarsContainer (124x15, PlayerFrame_UpdateHealthBarVisuals).
--- They must stay on the container: on temporary max health loss TempMaxHealthLossMixin:Update_MaxHealthLoss
--- shrinks the health bar's width, texts anchored to the bar would slide with it (#30).
--- So the bigger bar's geometry is converted into container offsets instead.
-local containerSize = {124, 15}
-local function anchorHealthTexts(leftX, centerY, rightX)
-  local player = addonTable.globalUnitVariables.player
-  local container = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
-  player.healthTextLeft:SetPoint("LEFT", container, "LEFT", 2 + leftX, centerY)
-  player.healthTextMiddle:SetPoint("CENTER", container, "CENTER", (leftX + rightX) / 2, centerY)
-  player.healthTextRight:SetPoint("RIGHT", container, "RIGHT", -2 + rightX, centerY)
-end
-
--- Offsets of the bigger bar's left edge, vertical center and right edge from the container's
--- LEFT / CENTER / RIGHT points.
-local function anchorHealthTextsToBiggerHealthBar()
-  local barX, barY = unpack(layout.healthBarTopLeft)
-  local barWidth, barHeight = unpack(layout.healthBarSize)
-  local containerWidth, containerHeight = unpack(containerSize)
-  anchorHealthTexts(barX, barY - barHeight / 2 + containerHeight / 2, barX + barWidth - containerWidth)
-end
-
-local function onToPlayerArt()
-  if InCombatLockdown() then
-    -- Player's health bar is protected.
-    addon:DelayUntilAfterCombat(onToPlayerArt)
-    return
-  end
+local function applyFrameArt()
   local container = PlayerFrame.PlayerFrameContainer
-  local isAlternatePowerFrame = PlayerFrame.activeAlternatePowerBar
-  if isAlternatePowerFrame then
+  if PlayerFrame.activeAlternatePowerBar then
     applyTexture(container.AlternatePowerFrameTexture, textures.alternateFrameTexture, "UI-HUD-UnitFrame-Player-PortraitOn-ClassResource")
   else
     applyTexture(container.FrameTexture, textures.frameTexture, "UI-HUD-UnitFrame-Player-PortraitOn")
   end
   container.FrameFlash:SetAtlas(flashAtlas, TextureKitConstants.UseAtlasSize)
   container.FrameFlash:SetTexCoord(0, 1, 0, 1)
-
-  local healthBar = addonTable.globalUnitVariables.player.healthBar
-  local mask = addonTable.globalUnitVariables.player.healthBarMask
-  if textures.healthBarMask.path then
-    mask:SetTexture(textures.healthBarMask.path)
-    -- PlayerFrame_UpdateHealthBarVisuals sets the Blizzard mask atlas right before this hook,
-    -- make sure no atlas tex coords are left over.
-    mask:SetTexCoord(0, 1, 0, 1)
-  end
-  local healthBarsContainer = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
-  healthBar:ClearAllPoints()
-  healthBar:SetPoint("TOPLEFT", healthBarsContainer, "TOPLEFT", unpack(layout.healthBarTopLeft))
-  healthBar:SetSize(unpack(layout.healthBarSize))
-  mask:ClearAllPoints()
-  mask:SetPoint("TOPLEFT", healthBar, "TOPLEFT", unpack(layout.maskTopLeft))
-  mask:SetSize(unpack(layout.maskSize))
-  mask:Show()
-  anchorHealthTextsToBiggerHealthBar()
-  applyHealthBarFill()
 end
 
+-- Combat safe, also called for druid shape shifts (PlayerFrame_OnAlternatePowerBarEnabled / Disabled).
+local function onToPlayerArt()
+  applyFrameArt()
+  for _, statusBar in pairs(resourceBars) do
+    statusBar:SetAlpha(0) -- hiding it can cause taint
+  end
+  replacement:ShowReplacement()
+end
+
+-- Combat safe. The vehicle art has its own frame texture, so Blizzard's bars are shown.
 local function onToVehicleArt()
   PlayerFrame.PlayerFrameContainer.FrameFlash:SetTexCoord(0, 1, 0, 1)
-  addonTable.globalUnitVariables.player.healthBarMask:Hide()
+  -- Shows the vehicle's power.
+  addonTable.globalUnitVariables.player.powerBar:SetAlpha(1)
+  replacement:ShowBlizzard()
+end
+
+local function restoreDefaultArt()
+  local container = PlayerFrame.PlayerFrameContainer
+  container.FrameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn")
+  container.FrameTexture:SetTexCoord(0, 1, 0, 1)
+  container.AlternatePowerFrameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-ClassResource")
+  container.AlternatePowerFrameTexture:SetTexCoord(0, 1, 0, 1)
+  local frameFlash = container.FrameFlash
+  if not isVehicleArt() then
+    -- Same atlases as Forever's PlayerFrame_UpdateFlashTextureVisuals.
+    local defaultFlashAtlas = PlayerFrame.activeAlternatePowerBar and "UI-HUD-UnitFrame-Player-PortraitOn-ClassResource-InCombat" or flashAtlas
+    frameFlash:SetAtlas(defaultFlashAtlas, TextureKitConstants.UseAtlasSize)
+  end
+  frameFlash:SetTexCoord(0, 1, 0, 1)
+end
+
+local function setup()
+  -- Can run delayed after combat, the module may have been disabled in the meantime.
+  if not module:IsEnabled() then
+    return
+  end
+  local container = getHealthBarsContainer()
+  replacement = addon:GetReplacementHealthBar(addon:GetUnit("player"))
+  -- Both follow the geometry of Blizzard's bar, the replacement shows its own.
+  replacement:AddBlizzardRegions(container.PlayerFrameTempMaxHealthLoss, container.TempMaxHealthLossDivider)
+  replacement:SetLayout(getLayout())
+  replacement:Activate()
+
+  module:HookFunc("PlayerFrame_ToPlayerArt", onToPlayerArt)
+  module:HookFunc("PlayerFrame_ToVehicleArt", onToVehicleArt)
+  for _, statusBar in pairs(resourceBars) do
+    module:HookScript(statusBar, "OnShow", function()
+      if not isVehicleArt() then
+        statusBar:SetAlpha(0)
+      end
+    end)
+  end
+  if isVehicleArt() then
+    onToVehicleArt()
+  else
+    onToPlayerArt()
+  end
+end
+
+local function teardown()
+  if module:IsEnabled() or not replacement then
+    return
+  end
+  replacement:Deactivate()
+  restoreDefaultArt()
+  for _, statusBar in pairs(resourceBars) do
+    statusBar:SetAlpha(1)
+  end
 end
 
 function module:OnEnable()
-  self:HookFunc("PlayerFrame_ToPlayerArt", onToPlayerArt)
-  self:HookFunc("PlayerFrame_ToVehicleArt", onToVehicleArt)
-  -- Disabling the Textures module restores the default fill atlas, which leaves gaps on the bigger bar.
-  local texturesModule = addon:GetModule("Textures", true)
-  if texturesModule then
-    self:HookFunc(texturesModule, "OnDisable", function()
-      addonTable.globalUnitVariables.player.healthBar:SetStatusBarTexture(textures.healthBarFill.path)
-    end)
+  -- The replacement bar is created on and the health texts are moved from protected Blizzard frames.
+  if InCombatLockdown() then
+    addon:DelayUntilAfterCombat(setup)
+    return
   end
-
-  -- Same trade off as on retail: no vehicle art, but no distorted frame either.
-  for _, event in pairs(vehicleEvents) do
-    PlayerFrame:UnregisterEvent(event)
-  end
-  -- Avoid changing the bar art on druid shape shift.
-  if AlternatePowerBar then
-    AlternatePowerBar:UnregisterEvent("UNIT_DISPLAYPOWER")
-  end
-
-  for _, statusBar in pairs(resourceBars) do
-    statusBar:SetAlpha(0) -- hiding it can cause taint
-    self:HookScript(statusBar, "OnShow", function()
-      statusBar:SetAlpha(0)
-    end)
-  end
-  onToPlayerArt()
+  setup()
 end
 
 function module:OnDisable()
   self:DisableHooks()
-  local container = PlayerFrame.PlayerFrameContainer
-  local frameFlash = container.FrameFlash
-  local useAtlasSize = TextureKitConstants.UseAtlasSize
-  if PlayerFrame.activeAlternatePowerBar then
-    container.AlternatePowerFrameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-ClassResource")
-    container.AlternatePowerFrameTexture:SetTexCoord(0, 1, 0, 1)
-    frameFlash:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-ClassResource-InCombat", useAtlasSize)
-  else
-    container.FrameTexture:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn")
-    container.FrameTexture:SetTexCoord(0, 1, 0, 1)
-    frameFlash:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-InCombat", useAtlasSize)
+  if InCombatLockdown() then
+    addon:DelayUntilAfterCombat(teardown)
+    return
   end
-  frameFlash:SetTexCoord(0, 1, 0, 1)
-
-  for _, event in pairs(vehicleEvents) do
-    PlayerFrame:RegisterEvent(event)
-  end
-  if AlternatePowerBar then
-    AlternatePowerBar:RegisterEvent("UNIT_DISPLAYPOWER")
-  end
-
-  -- Restore the Forever defaults from PlayerFrame_UpdateHealthBarVisuals.
-  local healthBar = addonTable.globalUnitVariables.player.healthBar
-  local mask = addonTable.globalUnitVariables.player.healthBarMask
-  mask:SetAtlas("UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health-Mask", useAtlasSize)
-  mask:ClearAllPoints()
-  mask:SetPoint("TOPLEFT", healthBar, "TOPLEFT", -2, 6)
-  mask:SetHeight(32)
-  local healthBarsContainer = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
-  healthBar:ClearAllPoints()
-  healthBar:SetPoint("TOPLEFT", healthBarsContainer, "TOPLEFT", 0, 3)
-  healthBar:SetSize(unpack(layout.defaultHealthBarSize))
-  anchorHealthTexts(0, 0, 0)
-  if not isTexturesModuleEnabled() then
-    healthBar:GetStatusBarTexture():SetAtlas(textures.healthBarFill.defaultAtlas)
-  end
-
-  for _, statusBar in pairs(resourceBars) do
-    statusBar:SetAlpha(1)
-  end
+  teardown()
 end

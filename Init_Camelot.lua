@@ -10,6 +10,7 @@ addonTable.texturePaths =
   biggerHealthBarFrameTexture = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_Camelot_FrameTexture.tga",
   biggerHealthBarFill = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_Camelot_HealthBar.tga",
   biggerHealthBarMask ="Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_Camelot_HealthMask.tga",
+  biggerHealthBarPredictionFill = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerHealthBar_Camelot_PredictionFill.tga",
   --BiggerPetHealthBar
   biggerPetHealthBarFrameTexture = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerPetHealthBar_Camelot_FrameTexture.tga",
   biggerPetHealthBarFill = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerPetHealthBar_Camelot_HealthBar.tga",
