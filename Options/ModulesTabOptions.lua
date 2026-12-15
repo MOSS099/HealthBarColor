@@ -82,6 +82,17 @@ local options = {
           set = "SetModuleStatus",
           width = moduleToggleWidth,
         },
+        DebuffHighlight =
+        {
+          hidden = not addonTable.isRetail,
+          order = 5,
+          name = L["DebuffColor_name"],
+          desc = L["DebuffColor_desc"],
+          type = "toggle",
+          get = "GetModuleStatus",
+          set = "SetModuleStatus",
+          width = moduleToggleWidth,
+        },
         Glow =
         {
           hidden = not addonTable.isRetail,
@@ -358,6 +369,72 @@ local options = {
           get = "GetColor",
           set = "SetColor",
           hasAlpha = true,
+        },
+      },
+    },
+    DebuffHighlight =
+    {
+      hidden = function()
+        return not addonTable.isRetail or not addon:IsModuleEnabled("DebuffHighlight")
+      end,
+      order = 4,
+      name = L["DebuffColor_name"],
+      type = "group",
+      inline = true,
+      args =
+      {
+        overlayMode =
+        {
+          order = 1,
+          name = L["DebuffColor_overlayMode_name"],
+          desc = L["DebuffColor_overlayMode_desc"],
+          type = "select",
+          values = {L["DebuffColor_overlayFill"],L["DebuffColor_overlayGradient"]},
+          get = "GetStatus",
+          set = "SetStatus",
+        },
+        pulsingGlow =
+        {
+          order = 2,
+          name = L["DebuffColor_pulsingGlow_name"],
+          desc = L["DebuffColor_pulsingGlow_desc"],
+          type = "toggle",
+          get = "GetStatus",
+          set = "SetStatus",
+          width = 0.8,
+        },
+        testType =
+        {
+          order = 3,
+          name = L["DebuffColor_testType_name"],
+          desc = L["DebuffColor_testType_desc"],
+          type = "select",
+          values = function()
+            local debuffTypes = {}
+            for debuffType in pairs(addon.db.profile.addonColors.debuffColors) do
+              debuffTypes[debuffType] = debuffType --TODO add locales
+            end
+            return debuffTypes
+          end,
+          get = function()
+            return addon:GetModule("DebuffHighlight"):GetTestType()
+          end,
+          set = function(_, value)
+            addon:GetModule("DebuffHighlight"):SetTestType(value)
+          end,
+        },
+        toggleTest =
+        {
+          order = 4,
+          name = function()
+            return addon:GetModule("DebuffHighlight"):IsTestActive() and L["DebuffColor_stopTest"] or L["DebuffColor_startTest"]
+          end,
+          desc = L["DebuffColor_toggleTest_desc"],
+          type = "execute",
+          func = function()
+            local module = addon:GetModule("DebuffHighlight")
+            module:SetTestActive(not module:IsTestActive())
+          end,
         },
       },
     },

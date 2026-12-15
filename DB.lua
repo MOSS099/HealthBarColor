@@ -26,6 +26,10 @@ local addon = addonTable.addon
     power
     1 = custom
     2 = power
+  DebuffHighlight:
+    overlayModes:
+    1 = fill
+    2 = gradient
 ]]
 
 local defaults = {
@@ -259,6 +263,12 @@ local defaults = {
     Overabsorb =
     {
       enabled = false,
+    },
+    DebuffHighlight =
+    {
+      enabled = false,
+      overlayMode = 1,
+      pulsingGlow = true,
     },
     Textures =
     {
@@ -901,6 +911,30 @@ local defaults = {
       },
       debuffColors =
       {
+        ["Bleed"] =
+        {
+          debuffColor =
+          {
+            r=0.8,
+            g=0.0,
+            b=0.0,
+            a=1.0,
+          },
+          debuffColorStart =
+          {
+            r=0.8,
+            g=0.0,
+            b=0.0,
+            a=1.0,
+          },
+          debuffColorEnd =
+          {
+            r=0.8,
+            g=0.0,
+            b=0.0,
+            a=1.0,
+          },
+        },
         ["Curse"] =
         {
           debuffColor =

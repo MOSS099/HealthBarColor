@@ -75,6 +75,7 @@ local stylingModules =
   "Textures",
   "BackgroundTextures",
   "Overabsorb",
+  "DebuffHighlight",
 }
 
 -- PlayerFrame.xml, relative to the HealthBarsContainer.

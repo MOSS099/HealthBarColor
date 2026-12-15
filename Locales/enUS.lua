@@ -141,6 +141,17 @@ L["Texture"] = true
 --DebuffColor
 L["DebuffColor_name"] = "DebuffHighlight"
 L["DebuffColor_desc"] = "Color the player health bar by debuff color if you are affected by a debuff that you can dispel."
+L["DebuffColor_overlayMode_name"] = "Overlay"
+L["DebuffColor_overlayMode_desc"] = "Fill: the visible part of the health bar is shown in the debuff color.\nGradient: fades from the debuff color at the bottom to transparent at the top of the health bar.\nThe colors can be changed in the Addon Colors tab."
+L["DebuffColor_overlayFill"] = "Fill"
+L["DebuffColor_overlayGradient"] = "Gradient"
+L["DebuffColor_pulsingGlow_name"] = "Pulsing Glow"
+L["DebuffColor_pulsingGlow_desc"] = "Let the overlay light up and pulse in a bright version of the debuff color."
+L["DebuffColor_testType_name"] = "Test Debuff"
+L["DebuffColor_testType_desc"] = "The debuff type that is shown by the test."
+L["DebuffColor_startTest"] = "Start Test"
+L["DebuffColor_stopTest"] = "Stop Test"
+L["DebuffColor_toggleTest_desc"] = "Show the overlay for the selected debuff type on the player's health bar. The test ends when this window is closed."
 --Fonts
 L["font_module_name"] = "Fonts"
 L["font_module_desc"] = "Use custom SharedMedia fonts and customize font size and color."

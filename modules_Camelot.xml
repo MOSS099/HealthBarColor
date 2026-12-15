@@ -12,9 +12,7 @@
   <Script file="Modules\_retail_\BiggerPetHealthBar.lua"/>
   <Script file="Modules\_retail_\Glow.lua"/>
   <Script file="Modules\_retail_\HideClassPowerBar.lua"/>
-  <!--
   <Script file="Modules\_retail_\DebuffHighlight.lua"/>
-  -->
   <Script file="Modules\_retail_\Overabsorb.lua"/>
   <!--
   Preparation for a new FrameColor.
