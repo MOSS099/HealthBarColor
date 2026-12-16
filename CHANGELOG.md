@@ -9,6 +9,7 @@
 
 #### Fixes
 * BiggerHealthBar: fixed the uneven corners of the player's and the pet's health bar on Forever.
+* Glow: fixed the offset glow of the player frame on Forever.
 
 #### Removed
 * Support for all Classic versions (Vanilla, TBC, Wrath, Cata, Mists). HealthBarColor now only supports retail and Forever.

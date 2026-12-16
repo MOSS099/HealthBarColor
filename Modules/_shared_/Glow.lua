@@ -84,10 +84,16 @@ function module:OnEnable()
     local Target = addon:GetUnit("target") 
     local atlas = Target.glowTexture:GetAtlas() 
     local xOfs, yOfs = select(4,Target.glowTexture:GetPoint(1)) --topright
+    xOfs = -xOfs --mirror horizontal
+    if addonTable.isCamelot then
+      -- Forever's player art is not a mirror image of its target art: the frame has another size and its name field
+      -- sits 1px further right and 2px lower than the mirrored target offsets (82, -26).
+      xOfs, yOfs = 83, -28
+    end
     local layer, sublayer = Target.glowTexture:GetDrawLayer()
     Player.glowTexture = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain:CreateTexture(nil, layer, nil, sublayer)
     Player.glowTexture:SetAtlas(atlas, true) 
-    Player.glowTexture:SetPoint("TOPLEFT", -xOfs, yOfs) 
+    Player.glowTexture:SetPoint("TOPLEFT", xOfs, yOfs) 
     Player.glowTexture:SetTexCoord(1, 0, 0, 1) --mirror horizontal
   end
   if dbObj.colorModeGlow == 1 then
