@@ -2,6 +2,23 @@ local addonName, addonTable = ...
 local addon = addonTable.addon
 local L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 
+-- Resets all colors of an entry, e.g. category "classColors" and key "MAGE".
+local function createResetButton(category, key)
+  return
+  {
+    order = 5,
+    type = "execute",
+    name = L["colorResetButton_name"],
+    desc = L["colorResetButton_desc"],
+    func = function()
+      local defaults = addon:GetDefaultDbValues()
+      addon.db.profile.addonColors[category][key] = CopyTable(defaults.profile.addonColors[category][key])
+      addon:ReloadConfig()
+    end,
+    width = 0.5,
+  }
+end
+
 local options =
 {
   name = " ",
@@ -89,19 +106,7 @@ local options =
               set = "SetAddonColor",
               width = 2.3,
             },
-            resetColors =
-            {
-              order = 4,
-              type = "execute",
-              name = L["colorResetButton_name"],
-              desc = L["colorResetButton_desc"],
-              func = function ()
-                local defaults = addon:GetDefaultDbValues()
-                addon.db.profile.addonColors.healthColors["HIT_POINT"] = CopyTable(defaults.profile.addonColors.healthColors["HIT_POINT"])
-                addon:ReloadConfig()
-              end,
-              width = 0.5,
-            },
+            resetColors = createResetButton("healthColors", "HIT_POINT"),
           },
         },
       },
@@ -204,248 +209,92 @@ local classIconCoords =
   },
 }
 
+-- The color, gradient start and gradient end pickers plus the reset button of one entry.
+-- colorKey is the db key of the color, the gradient uses the same key with the suffix Start / End.
+local function createColorEntry(category, colorKey, key, name, order)
+  return
+  {
+    order = order,
+    name = name,
+    type = "group",
+    inline = true,
+    args =
+    {
+      [colorKey] =
+      {
+        order = 2,
+        type = "color",
+        name = L[colorKey .. "_name"],
+        desc = L["singleColor_desc"],
+        get = "GetAddonColor",
+        set = "SetAddonColor",
+      },
+      [colorKey .. "Start"] =
+      {
+        order = 3,
+        type = "color",
+        name = L["gradientStart_name"],
+        desc = L["gradientStart_desc"],
+        get = "GetAddonColor",
+        set = "SetAddonColor",
+      },
+      [colorKey .. "End"] =
+      {
+        order = 4,
+        type = "color",
+        name = L["gradientEnd_name"],
+        desc = L["gradientEnd_desc"],
+        get = "GetAddonColor",
+        set = "SetAddonColor",
+        width = 2.3,
+      },
+      resetColors = createResetButton(category, key),
+    },
+  }
+end
+
 local function createClassColorEntrys()
   local numClasses = 13 --GetNumClasses() -- https://github.com/Stanzilla/WoWUIBugs/issues/559 --@TODO Check from time to time.
-  local classes = {}
-  for i=1, numClasses do
-    local _, classFile = GetClassInfo(i)
-    if classFile then
-      table.insert(classes, classFile)
-    end
-  end
-  for i, class in pairs(classes) do
-    options.args.classColors.args[class] =
-    {
-      order = i,
-      name = L[class],
-      type = "group",
-      inline = true,
-      args =
+  for i = 1, numClasses do
+    local _, class = GetClassInfo(i)
+    if class then
+      local entry = createColorEntry("classColors", "classColor", class, L[class], i)
+      entry.args.classIcon =
       {
-        classIcon =
-        {
-          order = 1,
-          name = "",
-          image = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\CharacterCreateIcons.BLP", -- I made a copy so that we are unaffected by changes
-          imageCoords = classIconCoords[class] or {0,1,0,1},
-          imageWidth = 28,
-          imageHeight = 28,
-          type = "description",
-          width = 0.3,
-        },
-        classColor =
-        {
-          order = 2,
-          type = "color",
-          name = L["classColor_name"],
-          desc = L["singleColor_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        classColorStart =
-        {
-          order = 3,
-          type = "color",
-          name = L["gradientStart_name"],
-          desc = L["gradientStart_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        classColorEnd =
-        {
-          order = 4,
-          type = "color",
-          name = L["gradientEnd_name"],
-          desc = L["gradientEnd_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-          width = 2,
-        },
-        resetColors =
-        {
-          order = 5,
-          type = "execute",
-          name = L["colorResetButton_name"],
-          desc = L["colorResetButton_desc"],
-          func = function ()
-            local defaults = addon:GetDefaultDbValues()
-            addon.db.profile.addonColors.classColors[class] = CopyTable(defaults.profile.addonColors.classColors[class])
-            addon:ReloadConfig()
-          end,
-          width = 0.5,
-        },
-    },
-    }
+        order = 1,
+        name = "",
+        image = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\CharacterCreateIcons.BLP", -- I made a copy so that we are unaffected by changes
+        imageCoords = classIconCoords[class] or {0,1,0,1},
+        imageWidth = 28,
+        imageHeight = 28,
+        type = "description",
+        width = 0.3,
+      }
+      entry.args.classColorEnd.width = 2 -- The icon needs some of the space.
+      options.args.classColors.args[class] = entry
+    end
   end
 end
 
 local function createReactionColorEntrys()
-  for reaction, _ in pairs(addon.db.profile.addonColors.reactionColors) do
-    options.args.reactionColors.args[reaction] =
-    {
-      order = 2,
-      name = L[reaction],
-      type = "group",
-      inline = true,
-      args =
-      {
-        reactionColor =
-        {
-          order = 1,
-          type = "color",
-          name = L["reactionColor_name"],
-          desc = L["singleColor_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        reactionColorStart =
-        {
-          order = 2,
-          type = "color",
-          name = L["gradientStart_name"],
-          desc = L["gradientStart_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        reactionColorEnd =
-        {
-          order = 3,
-          type = "color",
-          name = L["gradientEnd_name"],
-          desc = L["gradientEnd_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-          width = 2.3,
-        },
-        resetColors =
-        {
-          order = 4,
-          type = "execute",
-          name = L["colorResetButton_name"],
-          desc = L["colorResetButton_desc"],
-          func = function ()
-            local defaults = addon:GetDefaultDbValues()
-            addon.db.profile.addonColors.reactionColors[reaction] = CopyTable(defaults.profile.addonColors.reactionColors[reaction])
-            addon:ReloadConfig()
-          end,
-          width = 0.5,
-        },
-    },
-    }
+  for reaction in pairs(addon.db.profile.addonColors.reactionColors) do
+    options.args.reactionColors.args[reaction] = createColorEntry("reactionColors", "reactionColor", reaction, L[reaction], 1)
   end
 end
 
 local function createPowerColorEntrys()
-  for powerType, _ in pairs(addon.db.profile.addonColors.powerColors) do
-    options.args.powerColors.args[powerType] =
-    {
-      order = 3,
-      name = L[powerType],
-      type = "group",
-      inline = true,
-      args =
-      {
-        powerColor =
-        {
-          order = 1,
-          type = "color",
-          name = L["powerColor_name"],
-          desc = L["singleColor_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        powerColorStart =
-        {
-          order = 2,
-          type = "color",
-          name = L["gradientStart_name"],
-          desc = L["gradientStart_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        powerColorEnd =
-        {
-          order = 3,
-          type = "color",
-          name = L["gradientEnd_name"],
-          desc = L["gradientEnd_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-          width = 2.3,
-        },
-        resetColors =
-        {
-          order = 4,
-          type = "execute",
-          name = L["colorResetButton_name"],
-          desc = L["colorResetButton_desc"],
-          func = function ()
-            local defaults = addon:GetDefaultDbValues()
-            addon.db.profile.addonColors.powerColors[powerType] = CopyTable(defaults.profile.addonColors.powerColors[powerType])
-            addon:ReloadConfig()
-          end,
-          width = 0.5,
-        },
-      },
-    }
+  for powerType in pairs(addon.db.profile.addonColors.powerColors) do
+    options.args.powerColors.args[powerType] = createColorEntry("powerColors", "powerColor", powerType, L[powerType], 1)
   end
 end
 
 local function createDebuffColorEntrys()
-  for debuffType, _ in pairs(addon.db.profile.addonColors.debuffColors) do
-    options.args.debuffColors.args[debuffType] =
-    {
-      order = 4,
-      name = debuffType, --TODO add locales
-      type = "group",
-      inline = true,
-      args =
-      {
-        debuffColor =
-        {
-          order = 1,
-          type = "color",
-          name = L["debuffColor_name"],
-          desc = L["singleColor_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        debuffColorStart =
-        {
-          hidden = true, -- SetGradient does not accept secret values. So right now there is no use for this.
-          order = 2,
-          type = "color",
-          name = L["gradientStart_name"],
-          desc = L["gradientStart_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-        },
-        debuffColorEnd =
-        {
-          hidden = true, -- SetGradient does not accept secret values. So right now there is no use for this.
-          order = 3,
-          type = "color",
-          name = L["gradientEnd_name"],
-          desc = L["gradientEnd_desc"],
-          get = "GetAddonColor",
-          set = "SetAddonColor",
-          width = 2.3,
-        },
-        resetColors =
-        {
-          order = 4,
-          type = "execute",
-          name = L["colorResetButton_name"],
-          desc = L["colorResetButton_desc"],
-          func = function ()
-            local defaults = addon:GetDefaultDbValues()
-            addon.db.profile.addonColors.debuffColors[debuffType] = CopyTable(defaults.profile.addonColors.debuffColors[debuffType])
-            addon:ReloadConfig()
-          end,
-          width = 0.5,
-        },
-      },
-    }
+  for debuffType in pairs(addon.db.profile.addonColors.debuffColors) do
+    local entry = createColorEntry("debuffColors", "debuffColor", debuffType, debuffType, 1) --TODO add locales
+    -- SetGradient does not accept secret values. So right now there is no use for this.
+    entry.args.debuffColorStart.hidden = true
+    entry.args.debuffColorEnd.hidden = true
+    options.args.debuffColors.args[debuffType] = entry
   end
 end
 

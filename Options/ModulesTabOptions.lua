@@ -222,105 +222,7 @@ local options = {
       inline = true,
       args =
       {
-        Glow_player_colorModeGlow =
-        {
-          order = 1,
-          name = L["player"],
-          desc = " ",
-          type = "select",
-          values = {L["optionClass"],L["optionCustom"],L["hideOption"]},
-          sorting = {1,2,3},
-          get = function()
-            return addon.db.profile.Glow_player.colorModeGlow
-          end,
-          set = function(_, value)
-            addon.db.profile.Glow_player.colorModeGlow = value
-            addon:ReloadModule("Glow_player")
-          end,
-        },
-        Glow_player_customColorGlow =
-        {
-          order = 2,
-          name = L["colorPicker_name"],
-          desc = L["colorPicker_desc"],
-          type = "color",
-          get = function(info)
-            return addon:GetColor(_, "Glow_player", "customColorGlow")
-          end,
-          set = function(info, r, g, b, a)
-            return addon:SetColor(_, r, g, b, a, "Glow_player", "customColorGlow")
-          end,
-          hidden = function()
-            return not ( addon.db.profile.Glow_player.colorModeGlow == 2 )
-          end,
-          width = 0.5,
-        },
-        Glow_target_colorModeGlow =
-        {
-          order = 3,
-          name = L["target"],
-          desc = " ",
-          type = "select",
-          values = {L["optionClassReaction"],L["optionReaction"],L["optionClassCustom"],L["optionCustom"],L["hideOption"]},
-          sorting = {1,2,3,4,5},
-          get = function()
-            return addon.db.profile.Glow_target.colorModeGlow
-          end,
-          set = function(_, value)
-            addon.db.profile.Glow_target.colorModeGlow = value
-            addon:ReloadModule("Glow_target")
-          end,
-        },
-        Glow_target_customColorGlow =
-        {
-          order = 4,
-          name = L["colorPicker_name"],
-          desc = " ",
-          type = "color",
-          get = function(info)
-            return addon:GetColor(_, "Glow_target", "customColorGlow")
-          end,
-          set = function(info, r, g, b, a)
-            return addon:SetColor(_, r, g, b, a, "Glow_target", "customColorGlow")
-          end,
-          hidden = function()
-            return not ( addon.db.profile.Glow_target.colorModeGlow == 3 or addon.db.profile.Glow_target.colorModeGlow == 4 )
-          end,
-          width = 0.5,
-        },
-        Glow_focus_colorModeGlow =
-        {
-          order = 5,
-          name = L["focus"],
-          desc = " ",
-          type = "select",
-          values = {L["optionClassReaction"],L["optionReaction"],L["optionClassCustom"],L["optionCustom"],L["hideOption"]},
-          sorting = {1,2,3,4,5},
-          get = function()
-            return addon.db.profile.Glow_focus.colorModeGlow
-          end,
-          set = function(_, value)
-            addon.db.profile.Glow_focus.colorModeGlow = value
-            addon:ReloadModule("Glow_focus")
-          end,
-        },
-        Glow_focus_customColorGlow =
-        {
-          order = 6,
-          name = L["colorPicker_name"],
-          desc = " ",
-          type = "color",
-          get = function(info)
-            return addon:GetColor(_, "Glow_focus", "customColorGlow")
-          end,
-          set = function(info, r, g, b, a)
-            return addon:SetColor(_, r, g, b, a, "Glow_focus", "customColorGlow")
-          end,
-          hidden = function()
-            return not ( addon.db.profile.Glow_focus.colorModeGlow == 3 or addon.db.profile.Glow_focus.colorModeGlow == 4 )
-          end,
-          width = 0.5,
-        },
+        -- see glowUnits below
       },
     },
     BackgroundTextures =
@@ -501,6 +403,62 @@ local options = {
     --]]
   },
 }
+
+-- customModes: color modes that use the custom color
+local glowUnits =
+{
+  {
+    unit = "player",
+    colorModes = {L["optionClass"], L["optionCustom"], L["hideOption"]},
+    customModes = {[2] = true},
+  },
+  {
+    unit = "target",
+    colorModes = {L["optionClassReaction"], L["optionReaction"], L["optionClassCustom"], L["optionCustom"], L["hideOption"]},
+    customModes = {[3] = true, [4] = true},
+  },
+  {
+    unit = "focus",
+    colorModes = {L["optionClassReaction"], L["optionReaction"], L["optionClassCustom"], L["optionCustom"], L["hideOption"]},
+    customModes = {[3] = true, [4] = true},
+  },
+}
+
+for i, glowUnit in ipairs(glowUnits) do
+  local moduleName = "Glow_" .. glowUnit.unit
+  options.args.Glow.args[moduleName .. "_colorModeGlow"] =
+  {
+    order = 2 * i - 1,
+    name = L[glowUnit.unit],
+    desc = " ",
+    type = "select",
+    values = glowUnit.colorModes,
+    get = function()
+      return addon.db.profile[moduleName].colorModeGlow
+    end,
+    set = function(_, value)
+      addon.db.profile[moduleName].colorModeGlow = value
+      addon:ReloadModule(moduleName)
+    end,
+  }
+  options.args.Glow.args[moduleName .. "_customColorGlow"] =
+  {
+    order = 2 * i,
+    name = L["colorPicker_name"],
+    desc = L["colorPicker_desc"],
+    type = "color",
+    get = function(info)
+      return addon:GetColor(info, moduleName, "customColorGlow")
+    end,
+    set = function(info, r, g, b, a)
+      addon:SetColor(info, r, g, b, a, moduleName, "customColorGlow")
+    end,
+    hidden = function()
+      return not glowUnit.customModes[addon.db.profile[moduleName].colorModeGlow]
+    end,
+    width = 0.5,
+  }
+end
 
 function addon:GetModulesTabOptions()
     return options

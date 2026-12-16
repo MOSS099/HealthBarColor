@@ -134,101 +134,6 @@ local defaults = {
     {
       enabled = true,
     },
-    HealthBarColor_boss1 =
-    {
-      enabled = true,
-      colorMode = 3,
-      customColorStart =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-      customColorEnd =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-    },
-    HealthBarColor_boss2 =
-    {
-      enabled = true,
-      colorMode = 3,
-      customColorStart =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-      customColorEnd =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-    },
-    HealthBarColor_boss3 =
-    {
-      enabled = true,
-      colorMode = 3,
-      customColorStart =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-      customColorEnd =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-    },
-    HealthBarColor_boss4 =
-    {
-      enabled = true,
-      colorMode = 3,
-      customColorStart =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-      customColorEnd =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-    },
-    HealthBarColor_boss5 =
-    {
-      enabled = true,
-      colorMode = 3,
-      customColorStart =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-      customColorEnd =
-      {
-        r = 1,
-        g = 0,
-        b = 0,
-        a = 1,
-      },
-    },
     Font_target =
     {
       colorModeName = 4,
@@ -1055,6 +960,16 @@ local defaults = {
 
   },
 }
+
+for i = 1, 5 do
+  defaults.profile["HealthBarColor_boss" .. i] =
+  {
+    enabled = true,
+    colorMode = 3,
+    customColorStart = { r = 1, g = 0, b = 0, a = 1 },
+    customColorEnd = { r = 1, g = 0, b = 0, a = 1 },
+  }
+end
 
 function addon:GetDefaultDbValues()
   return defaults

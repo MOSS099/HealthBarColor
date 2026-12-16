@@ -89,229 +89,91 @@ for k, fontType in pairs(fontTypes) do
 end
 
 --create units individual font settings
-for k, module in pairs(fontModules) do 
+local function createNewline(order)
+  return
+  {
+    order = order,
+    type = "description",
+    name = "",
+  }
+end
+
+local function createFontSizeOption(name, order)
+  return
+  {
+    name = name,
+    order = order,
+    type = "range",
+    get = "GetStatus",
+    set = "SetStatus",
+    min = 1,
+    max = 40,
+    step = 1,
+  }
+end
+
+-- Adds the color mode selection of a text (db key colorMode<textName>) and its color picker (customColor<textName>).
+-- customModes: color modes that use the custom color, the color picker is hidden for all others.
+local function addColorOptions(args, module, textName, name, order, colorModes, customModes)
+  local colorModeKey = "colorMode" .. textName
+  args[colorModeKey] =
+  {
+    name = name,
+    order = order,
+    type = "select",
+    values = colorModes,
+    get = "GetStatus",
+    set = "SetStatus",
+  }
+  args["customColor" .. textName] =
+  {
+    hidden = function()
+      return not customModes[addon.db.profile[module][colorModeKey]]
+    end,
+    name = L["colorPicker_name"],
+    order = order + 0.1,
+    type = "color",
+    get = "GetColor",
+    set = "SetColor",
+  }
+end
+
+local basicColorModes = {L["optionClass"], L["optionCustom"]}
+local basicCustomModes = {[2] = true}
+local extendedColorModes = {L["optionClassReaction"], L["optionReaction"], L["optionClassCustom"], L["optionCustom"]}
+local extendedCustomModes = {[3] = true, [4] = true}
+local powerColorModes = {L["optionCustom"], L["optionPower"]}
+local powerCustomModes = {[1] = true}
+
+for k, module in pairs(fontModules) do
+  local isExtended = module:match("target") or module:match("focus")
+  local colorModes = isExtended and extendedColorModes or basicColorModes
+  local customModes = isExtended and extendedCustomModes or basicCustomModes
+  local args =
+  {
+    nameFontSize = createFontSizeOption(L["nameFontSize"], 1),
+    healthFontSize = createFontSizeOption(L["healthFontSize"], 2),
+    powerFontSize = createFontSizeOption(L["powerFontSize"], 3),
+    newline1 = createNewline(3.2),
+    newline2 = createNewline(5),
+    newline3 = createNewline(7),
+    newline4 = createNewline(9),
+  }
+  addColorOptions(args, module, "Name", "color name", 4, colorModes, customModes)
+  addColorOptions(args, module, "Health", "color health", 6, colorModes, customModes)
+  addColorOptions(args, module, "Power", "color power", 8, powerColorModes, powerCustomModes)
+  if module == "Font_player" then
+    args.alternatePowerFontSize = createFontSizeOption(L["alternatePowerFontSize"], 3.1)
+    addColorOptions(args, module, "AlternatePower", L["alterNatePowerFontColor"], 10, powerColorModes, powerCustomModes)
+  end
   options.args[module] =
   {
     order = k,
     name = L[string.gsub(module, "Font_", "")],
     type = "group",
-    args =
-    {
-      nameFontSize = 
-      {
-        name = L["nameFontSize"],
-        order = 1,
-        type = "range",
-        get = "GetStatus",
-        set = "SetStatus",
-        min = 1,
-        max = 40,
-        step = 1,
-      },
-      healthFontSize = 
-      {
-        name = L["healthFontSize"],
-        order = 2,
-        type = "range",
-        get = "GetStatus",
-        set = "SetStatus",
-        min = 1,
-        max = 40,
-        step = 1,
-      },
-      powerFontSize = 
-      {
-        name = L["powerFontSize"],
-        order = 3,
-        type = "range",
-        get = "GetStatus",
-        set = "SetStatus",
-        min = 1,
-        max = 40,
-        step = 1,
-      },
-      newline1 = 
-      {
-        order = 3.2,
-        type = "description",
-        name = "",
-      },
-      newline2 = 
-      {
-        order = 5.1,
-        type = "description",
-        name = "",
-      },
-      --  <--extended/basic color optios see below
-      newline3 = 
-      {
-        order = 7.1,
-        type = "description",
-        name = "",
-      },
-      colorModePower = 
-      {
-        name = "color power",
-        order = 8,
-        type = "select",
-        values = {L["optionCustom"], L["optionPower"]},
-        sorting = {1,2},
-        get = "GetStatus",
-        set = "SetStatus",
-      },
-      customColorPower = 
-      {
-        hidden = function()
-          return addon.db.profile[module].colorModePower ~= 1 and true or false
-        end,
-        name = L["colorPicker_name"],
-        order = 8.1,
-        type = "color",
-        get = "GetColor",
-        set = "SetColor",
-      },
-      newline4 = 
-      {
-        order = 9,
-        type = "description",
-        name = "",
-      },
-    },
+    args = args,
   }
-  if module:match("target") or module:match("focus") then --extended color options (threat based coloring)
-    options.args[module].args.colorModeName =
-    {
-      name = "color name",
-      order = 4,
-      type = "select",
-      values = {L["optionClassReaction"], L["optionReaction"], L["optionClassCustom"], L["optionCustom"]},
-      sorting = {1,2,3,4},
-      get = "GetStatus",
-      set = "SetStatus",
-    }
-    options.args[module].args.customColorName = 
-    {
-      hidden = function()
-        local colorMode = addon.db.profile[module].colorModeName
-        if colorMode == 3 or colorMode == 4 then
-          return false
-        else
-          return true
-        end
-      end,
-      name = L["colorPicker_name"],
-      order = 5,
-      type = "color",
-      get = "GetColor",
-      set = "SetColor",
-    }
-    options.args[module].args.colorModeHealth =
-    {
-      name = "color health",
-      order = 6,
-      type = "select",
-      values = {L["optionClassReaction"], L["optionReaction"], L["optionClassCustom"], L["optionCustom"]},
-      sorting = {1,2,3,4},
-      get = "GetStatus",
-      set = "SetStatus",
-    }
-    options.args[module].args.customColorHealth = 
-    {
-      hidden = function()
-        local colorMode = addon.db.profile[module].colorModeHealth
-        if colorMode == 3 or colorMode == 4 then
-          return false
-        else
-          return true
-        end
-      end,
-      name = L["colorPicker_name"],
-      order = 7,
-      type = "color",
-      get = "GetColor",
-      set = "SetColor",
-    }
-  else
-    options.args[module].args.colorModeName =
-    {
-      name = "color name",
-      order = 4,
-      type = "select",
-      values = {L["optionClass"], L["optionCustom"]},
-      sorting = {1,2},
-      get = "GetStatus",
-      set = "SetStatus",
-    }
-    options.args[module].args.customColorName = 
-    {
-      hidden = function()
-        return addon.db.profile[module].colorModeName ~= 2 or false
-      end,
-      name = L["colorPicker_name"],
-      order = 5,
-      type = "color",
-      get = "GetColor",
-      set = "SetColor",
-    }
-    options.args[module].args.colorModeHealth =
-    {
-      name = "color health",
-      order = 6,
-      type = "select",
-      values = {L["optionClass"], L["optionCustom"]},
-      sorting = {1,2},
-      get = "GetStatus",
-      set = "SetStatus",
-    }
-    options.args[module].args.customColorHealth = 
-    {
-      hidden = function()
-        return addon.db.profile[module].colorModeHealth ~= 2 or false
-      end,
-      name = L["colorPicker_name"],
-      order = 7,
-      type = "color",
-      get = "GetColor",
-      set = "SetColor",
-    }
-  end
-  if module == "Font_player" then
-    options.args[module].args.alternatePowerFontSize = 
-    {
-      name = L["alternatePowerFontSize"],
-      order = 3.1,
-      type = "range",
-      get = "GetStatus",
-      set = "SetStatus",
-      min = 1,
-      max = 40,
-      step = 1,
-    }
-    options.args[module].args.colorModeAlternatePower =
-    {
-      name = L["alterNatePowerFontColor"],
-      order = 10,
-      type = "select",
-      values = {L["optionCustom"], L["optionPower"]},
-      sorting = {1,2},
-      get = "GetStatus",
-      set = "SetStatus",
-    }
-    options.args[module].args.customColorAlternatePower = 
-    {
-      hidden = function()
-        return addon.db.profile[module].colorModeAlternatePower ~= 1
-      end,
-      name = L["colorPicker_name"],
-      order = 10.1,
-      type = "color",
-      get = "GetColor",
-      set = "SetColor",
-    }
-  end
 end
-
-
 
 function addon:GetFontsTabOptions()
   return options

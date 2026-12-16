@@ -21,16 +21,6 @@ local basic_options =
   L["optionCustom"],
   L["optionHealthValue"],
 }
-local basic_option_units =
-{
-  [1] = "player",
-  [6] = "pet",
-  [7] = "boss1",
-  [8] = "boss2",
-  [9] = "boss3",
-  [10] = "boss4",
-  [11] = "boss5",
-}
 
 local extended_options =
 {
@@ -42,108 +32,66 @@ local extended_options =
   L["optionBlizzard"] ,
   L["optionHealthValue"],
 }
-local extended_option_units =
+
+local units = {"player", "target", "targettarget", "focus", "focustarget", "pet", "boss1", "boss2", "boss3", "boss4", "boss5"}
+local extended_units =
 {
-  [2] = "target",
-  [3] = "targettarget",
-  [4] = "focus",
-  [5] = "focustarget",
+  target = true,
+  targettarget = true,
+  focus = true,
+  focustarget = true,
 }
 
-for key, unit in pairs(basic_option_units) do
+for order, unit in ipairs(units) do
   local moduleName = "HealthBarColor_" .. unit
+  local isExtended = extended_units[unit]
+  local function hideCustomColor()
+    local colorMode = addon.db.profile[moduleName].colorMode
+    if isExtended then
+      return colorMode ~= 3 and colorMode ~= 4 -- class/custom, custom
+    end
+    return colorMode ~= 3 -- custom
+  end
   options.args[moduleName] =
   {
-    order = key,
+    order = order,
     name = L[unit],
     type = "group",
     inline = true,
     args =
+    {
+      colorMode =
       {
-        colorMode =
-        {
-          order = 1,
-          name = L["colorMode"] ,
-          desc = "",
-          type = "select",
-          values = basic_options,
-          get = "GetStatus",
-          set = "SetStatus",
-        },
-        customColorStart =
-        {
-          order = 2,
-          name = L["gradientStart_name"],
-          desc = L["gradientStart_desc"],
-          type = "color",
-          get = "GetColor",
-          set = "SetColor",
-          hidden = function()
-            return addon.db.profile[moduleName].colorMode ~= 3 and true
-          end,
-        },
-        customColorEnd =
-        {
-          order = 3,
-          name = L["gradientEnd_name"],
-          desc = L["gradientEnd_desc"],
-          type = "color",
-          get = "GetColor",
-          set = "SetColor",
-          hidden = function()
-            return addon.db.profile[moduleName].colorMode ~= 3 and true
-          end,
-        }
+        order = 1,
+        name = L["colorMode"],
+        desc = "",
+        type = "select",
+        values = isExtended and extended_options or basic_options,
+        get = "GetStatus",
+        set = "SetStatus",
       },
-    }
-end
-
-for key, unit in pairs(extended_option_units) do
-  local moduleName = "HealthBarColor_" .. unit
-  options.args[moduleName] =
-  {
-    order = key,
-    name = L[unit],
-    type = "group",
-    inline = true,
-    args =
+      customColorStart =
       {
-        colorMode =
-        {
-          order = 1,
-          name = L["colorMode"],
-          desc = "",
-          type = "select",
-          values = extended_options,
-          get = "GetStatus",
-          set = "SetStatus",
-        },
-        customColorStart =
-        {
-          order = 2,
-          name = L["gradientStart_name"],
-          desc = L["gradientStart_desc"],
-          type = "color",
-          get = "GetColor",
-          set = "SetColor",
-          hidden = function()
-            return not ( addon.db.profile[moduleName].colorMode == 3 or addon.db.profile[moduleName].colorMode == 4 )
-          end,
-        },
-        customColorEnd =
-        {
-          order = 3,
-          name = L["gradientEnd_name"],
-          desc = L["gradientEnd_desc"],
-          type = "color",
-          get = "GetColor",
-          set = "SetColor",
-          hidden = function()
-            return not ( addon.db.profile[moduleName].colorMode == 3 or addon.db.profile[moduleName].colorMode == 4 )
-          end,
-        }
+        order = 2,
+        name = L["gradientStart_name"],
+        desc = L["gradientStart_desc"],
+        type = "color",
+        get = "GetColor",
+        set = "SetColor",
+        hidden = hideCustomColor,
       },
-    }
+      customColorEnd =
+      {
+        order = 3,
+        name = L["gradientEnd_name"],
+        desc = L["gradientEnd_desc"],
+        type = "color",
+        get = "GetColor",
+        set = "SetColor",
+        hidden = hideCustomColor,
+      },
+    },
+  }
 end
 
 --unit specific settings
