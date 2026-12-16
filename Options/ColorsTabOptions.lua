@@ -276,9 +276,11 @@ local function createClassColorEntrys()
   end
 end
 
+local reactions = {"Hostile", "Unfriendly", "Neutral", "Friendly", "PlayerPet"}
+
 local function createReactionColorEntrys()
-  for reaction in pairs(addon.db.profile.addonColors.reactionColors) do
-    options.args.reactionColors.args[reaction] = createColorEntry("reactionColors", "reactionColor", reaction, L[reaction], 1)
+  for i, reaction in ipairs(reactions) do
+    options.args.reactionColors.args[reaction] = createColorEntry("reactionColors", "reactionColor", reaction, L[reaction], i)
   end
 end
 

@@ -92,7 +92,9 @@ L["WARRIOR"] = "Warrior"
 --Reactions
 L["Friendly"] = true
 L["Neutral"] = true
+L["Unfriendly"] = true
 L["Hostile"] = true
+L["PlayerPet"] = "Player Pet"
 -- Health
 L["HIT_POINT"] = "Health Value"
 L["maxHealth"] = "Max Health"

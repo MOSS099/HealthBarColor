@@ -535,6 +535,30 @@ local defaults = {
             a = 1,
           },
         },
+        ["Unfriendly"] =
+        {
+          reactionColor =
+          {
+            r = 1,
+            g = 0.5,
+            b = 0,
+            a = 1,
+          },
+          reactionColorStart =
+          {
+            r = 1,
+            g = 0.5,
+            b = 0,
+            a = 1,
+          },
+          reactionColorEnd =
+          {
+            r = 1,
+            g = 0.5,
+            b = 0,
+            a = 1,
+          },
+        },
         ["Neutral"] =
         {
           reactionColor =
@@ -580,6 +604,30 @@ local defaults = {
             r = 0,
             g = 1,
             b = 0,
+            a = 1,
+          },
+        },
+        ["PlayerPet"] =
+        {
+          reactionColor =
+          {
+            r = 0.376,
+            g = 0.376,
+            b = 1,
+            a = 1,
+          },
+          reactionColorStart =
+          {
+            r = 0.376,
+            g = 0.376,
+            b = 1,
+            a = 1,
+          },
+          reactionColorEnd =
+          {
+            r = 0.376,
+            g = 0.376,
+            b = 1,
             a = 1,
           },
         },

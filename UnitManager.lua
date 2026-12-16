@@ -37,6 +37,9 @@ local function EventHandler(self, event, unit, ...)
     hbc_units["pet"]:PowerUpdate()
   elseif event == "UNIT_TARGET" then
     hbc_units[self.hbc_unit.UnitId .. "target"]:FullUpdate()
+  elseif event == "UNIT_FACTION" then
+    self.hbc_unit:FullUpdate()
+    hbc_units[self.hbc_unit.UnitId .. "target"]:FullUpdate()
   elseif event == "UNIT_POWER_UPDATE" then
     self.hbc_unit:PowerUpdate()
   elseif event == "UPDATE_SHAPESHIFT_FORM" then
@@ -70,6 +73,7 @@ function addon:CreateAllUnits()
         end
       elseif unitName == "target" or unitName == "focus" then
         eventFrame:RegisterUnitEvent("UNIT_TARGET", unitName)
+        eventFrame:RegisterUnitEvent("UNIT_FACTION", unitName, "player")
       end
       eventFrame:RegisterUnitEvent("UNIT_POWER_UPDATE", unitName)
       --eventFrame:RegisterUnitEvent("UNIT_HEALTH", unitName) -- Will be registered on demand.

@@ -93,7 +93,9 @@ L["WARRIOR"] = "战士"
 --Reactions
 L["Friendly"] = "友好"
 L["Neutral"] = "中立"
+L["Unfriendly"] = "冷淡"
 L["Hostile"] = "敌对"
+L["PlayerPet"] = "玩家宠物"
 -- Health
 L["HIT_POINT"] = "生命数值"
 L["maxHealth"] = "最大生命"

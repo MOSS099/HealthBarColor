@@ -3,12 +3,14 @@
 #### Added
 * DebuffHighlight is back (retail and Forever): the player's health bar is highlighted in the debuff color while you have a debuff that you can dispel. Choose between a fill and a gradient overlay with an optional pulsing glow, and test it with a debuff type of your choice. Enable it in the Modules tab.
 * Addon Colors: added a debuff color for bleeds.
+* Addon Colors: added reaction colors for unfriendly units and player pets.
 * Fonts: the player's alternate power text can be colored by power type.
 
 #### Updated
 * BiggerHealthBar: the player frame now uses its own health bar instead of resizing Blizzard's (retail and Forever).
 
 #### Fixes
+* Reaction colors: units are colored by the same reaction as Blizzard's target frame again (#5).
 * BiggerHealthBar: fixed the uneven corners of the player's and the pet's health bar on Forever.
 * Glow: fixed the offset glow of the player frame on Forever.
 * Fonts: fixed a Lua error when the power text uses the power color and a unit has a special power type (e.g. vehicles).

@@ -30,6 +30,34 @@ local hbc_unit =
 }
 hbc_unit.metatable = { __index = hbc_unit }
 
+-- UnitSelectionType to reactionColors key. Blizzard uses the same types for the name background of the target frame.
+local selectionTypes =
+{
+  [0] = "Hostile",
+  [1] = "Unfriendly",
+  [2] = "Neutral",
+  [3] = "Friendly",
+}
+
+-- UnitReaction can differ from the color of the name background, so it is only used for players.
+local function getReaction(unitId, isPlayer)
+  if not isPlayer then
+    local reaction = selectionTypes[UnitSelectionType(unitId)]
+    if reaction then
+      return reaction
+    elseif UnitPlayerControlled(unitId) then
+      return "PlayerPet"
+    end
+  end
+  local reaction = UnitReaction("player", unitId)
+  if reaction == 2 then
+    return "Hostile"
+  elseif reaction == 4 then
+    return "Neutral"
+  end
+  return "Friendly"
+end
+
 function addon:NewUnit()
   local unit = setmetatable({}, hbc_unit.metatable)
   unit.updateFullCallbacks = {}
@@ -57,15 +85,7 @@ function hbc_unit:GetUnitDataFull()
     self.class = class or false
     self.secretClassColor = false
   end
-  -- reaction
-  local reaction = UnitReaction("player", self.UnitId)
-  if reaction == 2 then
-    self.reaction = "Hostile"
-  elseif reaction == 4 then
-    self.reaction = "Neutral"
-  else
-    self.reaction = "Friendly"
-  end
+  self.reaction = getReaction(self.UnitId, self.isPlayer)
   self:GetUnitPowerData(true)
   self:GetUnitHealthData()
 end
