@@ -88,26 +88,6 @@ function HooksMixin:HookFunc(arg1, arg2, arg3)
   }
 end
 
-function HooksMixin:Unhook(arg1, arg2)
-  if not registry[self] then
-    return
-  end
-  local obj, functionName = nil, nil
-  if type(arg1) == "table" then
-    obj = arg1
-    functionName = arg2
-  else
-    obj = _G
-    functionName = arg1
-  end
-  local id = tostring(self) .. tostring(obj) .. tostring(functionName)
-  id = registry[self][id]
-  if not id then
-    return
-  end
-  callbacks[id.key1][id.key2][self] = doNothing
-end
-
 function HooksMixin:DisableHooks()
   if not registry[self] then
     return

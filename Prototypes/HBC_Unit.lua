@@ -13,7 +13,6 @@ local hbc_unit =
   -- ColorMixin with secret RGB values, only set while class is false because the token is secret.
   ---@type ColorMixin|false
   secretClassColor = false,
-  healthBarDesaturated = false,
   powerToken = "MANA",
   --healthBar
   --healthBarTexture
@@ -30,10 +29,6 @@ local hbc_unit =
   healthBarPreparedForColoring = false,
 }
 hbc_unit.metatable = { __index = hbc_unit }
-
-function addon:GetMetaUnit()
-  return hbc_unit
-end
 
 function addon:NewUnit()
   local unit = setmetatable({}, hbc_unit.metatable)
@@ -154,20 +149,7 @@ function hbc_unit:GetBlizzardHealthBar()
   return replacement and replacement.blizzardBar or self.healthBar
 end
 
-function hbc_unit:RestorePowerBarToDefault()
-  self.powerBarTexture:SetDesaturation(0)
-  self.powerBar:SetStatusBarColor(1, 1, 1)
-  self.powerBarPreparedForColoring = false
-end
-
-function hbc_unit:BlockHealthBarColorUpdate(state)
-  hbc_unit.colorUpdateBlocked = state
-end
-
 function hbc_unit:SetHealthBarToCustomColor(startColor, endColor)
-  if hbc_unit.colorUpdateBlocked then
-    return
-  end
   if not self.healthBarPreparedForColoring then
     self:PrepareHealthBarForColoring()
   end
@@ -177,9 +159,6 @@ end
 function hbc_unit:SetHealthBarToClassColor()
   if not self.class and not self.secretClassColor then
     self:SetHealthBarToReactionColor()
-    return
-  end
-  if hbc_unit.colorUpdateBlocked then
     return
   end
   if not self.healthBarPreparedForColoring then
@@ -193,18 +172,7 @@ function hbc_unit:SetHealthBarToClassColor()
   end
 end
 
-function hbc_unit:SetHealthBarToDebuffColor(color)
-  self:BlockHealthBarColorUpdate(true)
-  if not self.healthBarPreparedForColoring then
-    self:PrepareHealthBarForColoring()
-  end
-  self.healthBarTexture:SetVertexColor(color:GetRGB())
-end
-
 function hbc_unit:SetHealthBarToReactionColor()
-  if hbc_unit.colorUpdateBlocked then
-    return
-  end
   if not self.healthBarPreparedForColoring then
     self:PrepareHealthBarForColoring()
   end
@@ -212,9 +180,6 @@ function hbc_unit:SetHealthBarToReactionColor()
 end
 
 function hbc_unit:SetHealthBarToHealthValueColor()
-  if hbc_unit.colorUpdateBlocked then
-    return
-  end
   if not self.healthBarPreparedForColoring then
     self:PrepareHealthBarForColoring()
   end
@@ -348,36 +313,6 @@ function hbc_unit:SetPowerTextFont(font, fontSize, outlinemode)
     }
   ) do
     text:SetFont(font, fontSize, addon:NormalizeFontFlags(outlinemode))
-  end
-end
-
-function hbc_unit:SetPowerTextToClassColor()
-  if not self.class and not self.secretClassColor then
-    self:SetPowerTextToReactionColor()
-    return
-  end
-  local r, g, b, a = get_class_color_rgba(self)
-  for _, text in pairs(
-    {
-      self.powerBarTextLeft,
-      self.powerBarTextMiddle,
-      self.powerBarTextRight
-    }
-  ) do
-    text:SetTextColor(r, g, b, a)
-  end
-end
-
-function hbc_unit:SetPowerTextToReactionColor()
-  local color = addonTable.reactionColors[self.reaction].reactionColor
-  for _, text in pairs(
-    {
-      self.powerBarTextLeft,
-      self.powerBarTextMiddle,
-      self.powerBarTextRight
-    }
-  ) do
-    text:SetTextColor(color.r, color.g, color.b, color.a)
   end
 end
 

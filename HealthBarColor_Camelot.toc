@@ -31,7 +31,6 @@ Options\FontsTabOptions.lua
 Options\ProfilesTabOptions.lua
 
 UnitManager.lua
-Prototypes\HBC_UnitOverrides.lua
 Prototypes\ReplacementHealthBar.lua
 
 modules_Camelot.xml

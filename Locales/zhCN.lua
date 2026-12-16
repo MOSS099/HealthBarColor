@@ -111,9 +111,6 @@ L["excludePowerBar_desc"] = "排除能量条，不应用材质效果。"
 --Dark Frames
 L["DarkFrames_name"] = "深色框体"
 L["DarkFrames_desc"] = "使用深色单位框体材质。"
---BetterBossFrames
-L["BetterBossFrames_name"] = "优化首领框体"
-L["BetterBossFrames_desc"] = "移除首领框体装饰并调整生命条大小，提升清晰度。"
 --Glow
 L["Glow_name"] = "光晕"
 L["Glow_desc"] = "隐藏或重新着色单位名称下方的声望光晕。"
@@ -159,14 +156,11 @@ L["Overabsorb_desc"] = "在生命条上方单独显示超出最大生命值的�
 --MinimapButton
 L["MinimapButton_name"] = "小地图按钮"
 L["MinimapButton_desc"] = "创建小地图按钮以快速打开设置。"
---PartyColor
-L["PartyColor"] = "队伍颜色"
 --PersonalResourceDisplay
 L["PersonalResourceDisplay_name"] = "个人资源显示"
 L["PersonalResourceDisplay_name_short"] = "个人资源"
 L["PersonalResourceDisplay_desc"] = "启用个人资源显示的材质与色彩设置选项。"
 --Profile Management:
-L["profile_management_group_name"] = "配置文件管理"
 L["share_profile_title"] = "导入/导出配置"
 L["share_profile_header"] = "分享或导入配置文件"
 L["share_profile_desc_row1"] = "复制下方代码导出当前配置"

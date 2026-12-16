@@ -1,4 +1,4 @@
-local addonName, addonTable = ...
+local _, addonTable = ...
 local addon = addonTable.addon
 
 --[[
@@ -40,13 +40,6 @@ local defaults = {
       --HealthBars
       enabled = false,
       colorMode = 1,
-      customColor =
-      {
-        r = 1,
-        g = 1,
-        b = 1,
-        a = 1,
-      },
       customColorStart =
       {
         r = 0,

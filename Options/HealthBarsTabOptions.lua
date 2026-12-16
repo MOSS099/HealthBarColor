@@ -176,15 +176,6 @@ options.args.HealthBarColor_player.args["HideClassPowerBar"] =
   get = "GetModuleStatus",
   set = "SetModuleStatus",
 }
--- options.args.HealthBarColor_player.args["DebuffHighlight"] =
--- {
---   order = 6,
---   name = L["DebuffColor_name"],
---   desc = L["DebuffColor_desc"],
---   type = "toggle",
---   get = "GetModuleStatus",
---   set = "SetModuleStatus",
--- }
 options.args.HealthBarColor_player.args["HideTotemFrame"] =
 {
   order = 6,

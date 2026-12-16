@@ -3,10 +3,7 @@ addonTable.addon = LibStub("AceAddon-3.0"):NewAddon(addonName, "AceConsole-3.0",
 local addon = addonTable.addon
 addon:SetDefaultModuleState(false)
 addon:SetDefaultModuleLibraries("AceEvent-3.0")
-local ACD = LibStub("AceConfigDialog-3.0")
 local AC = LibStub("AceConfig-3.0")
---local L = LibStub("AceLocale-3.0"):GetLocale(addonName)
---local LDBI = LibStub("LibDBIcon-1.0")
 
 function addon:OnInitialize()
   --The order is important: UpdateAddonColors needs the db values, CreateAllUnits calls Update on the hbc_unit which expects the colours to be initialised.

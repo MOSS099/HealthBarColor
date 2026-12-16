@@ -11,10 +11,6 @@ addonTable.texturePaths =
   biggerPetHealthBarFrameTexture = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerPetHealthBar_FrameTexture.tga",
   biggerPetHealthBarMask = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerPetHealthBar_HealthMask.tga",
   biggerPetHealthBarStatus = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BiggerPetHealthBar_Status.tga",
-  --BetterBossFrames
-  betterBossFramesFrameTexture = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BetterBossFrames.png",
-  betterBossFramesFrameFlash = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\BetterBossFlash.png",
-  betterBossFramesMask = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\MaskTextureBoss.png",
   portraitIcon = "Interface\\AddOns\\HealthBarColor\\Media\\Textures\\Icon.tga",
 }
 
@@ -56,8 +52,6 @@ addonTable.globalUnitVariables =
     alternatePowerBarTextMiddle = addonTable.playerClass == "MONK" and _G.MonkStaggerBarText or _G.AlternatePowerBarText,
     alternatePowerBarTextRight = addonTable.playerClass == "MONK" and _G.MonkStaggerBar.RightText or _G.AlternatePowerBar.RightText,
     frameTexture = _G.PlayerFrame.PlayerFrameContainer.FrameTexture,
-    alternatePowerFrameTexture = _G.PlayerFrame.PlayerFrameContainer.AlternatePowerFrameTexture,
-    totalAbsorbBar = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer.HealthBar.TotalAbsorbBar,
     tiledFillOverlay = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer.HealthBar.TotalAbsorbBar.TiledFillOverlay,
     overAbsorbGlow = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer.HealthBar.OverAbsorbGlow,
   },
@@ -76,7 +70,6 @@ addonTable.globalUnitVariables =
     powerBarTextRight = _G.TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.RightText,
     glowTexture = _G.TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor,
     frameTexture = _G.TargetFrame.TargetFrameContainer.FrameTexture,
-    totalAbsorbBar = _G.TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.TotalAbsorbBar,
     tiledFillOverlay = _G.TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.TotalAbsorbBar.TiledFillOverlay,
     overAbsorbGlow = _G.TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.OverAbsorbGlow,
   },
@@ -95,7 +88,6 @@ addonTable.globalUnitVariables =
     powerBarTextRight = _G.FocusFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.RightText,
     glowTexture = _G.FocusFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor,
     frameTexture = _G.FocusFrame.TargetFrameContainer.FrameTexture,
-    totalAbsorbBar = _G.FocusFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.TotalAbsorbBar,
     tiledFillOverlay = _G.FocusFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.TotalAbsorbBar.TiledFillOverlay,
     overAbsorbGlow = _G.FocusFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar.OverAbsorbGlow,
   },
@@ -142,11 +134,7 @@ addonTable.globalUnitVariables =
     powerBarTextLeft = _G.Boss1TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.LeftText,
     powerBarTextMiddle = _G.Boss1TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.ManaBarText,
     powerBarTextRight = _G.Boss1TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.RightText,
-    glowTexture = _G.Boss1TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor,
-    highLevelTexture = _G.Boss1TargetFrame.TargetFrameContent.TargetFrameContentContextual.HighLevelTexture,
-    frameFlash = _G.Boss1TargetFrame.threatIndicator,
     frameTexture = _G.Boss1TargetFrame.TargetFrameContainer.FrameTexture,
-    levelText = _G.Boss1TargetFrame.TargetFrameContent.TargetFrameContentMain.LevelText,
   },
   boss2 =
   {
@@ -161,11 +149,7 @@ addonTable.globalUnitVariables =
     powerBarTextLeft = _G.Boss2TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.LeftText,
     powerBarTextMiddle = _G.Boss2TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.ManaBarText,
     powerBarTextRight = _G.Boss2TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.RightText,
-    glowTexture = _G.Boss2TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor,
-    highLevelTexture = _G.Boss2TargetFrame.TargetFrameContent.TargetFrameContentContextual.HighLevelTexture,
-    frameFlash = _G.Boss2TargetFrame.threatIndicator,
     frameTexture = _G.Boss2TargetFrame.TargetFrameContainer.FrameTexture,
-    levelText = _G.Boss2TargetFrame.TargetFrameContent.TargetFrameContentMain.LevelText,
   },
   boss3 =
   {
@@ -180,11 +164,7 @@ addonTable.globalUnitVariables =
     powerBarTextLeft = _G.Boss3TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.LeftText,
     powerBarTextMiddle = _G.Boss3TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.ManaBarText,
     powerBarTextRight = _G.Boss3TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.RightText,
-    glowTexture = _G.Boss3TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor,
-    highLevelTexture = _G.Boss3TargetFrame.TargetFrameContent.TargetFrameContentContextual.HighLevelTexture,
-    frameFlash = _G.Boss3TargetFrame.threatIndicator,
     frameTexture = _G.Boss3TargetFrame.TargetFrameContainer.FrameTexture,
-    levelText = _G.Boss3TargetFrame.TargetFrameContent.TargetFrameContentMain.LevelText,
   },
   boss4 =
   {
@@ -199,11 +179,7 @@ addonTable.globalUnitVariables =
     powerBarTextLeft = _G.Boss4TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.LeftText,
     powerBarTextMiddle = _G.Boss4TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.ManaBarText,
     powerBarTextRight = _G.Boss4TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.RightText,
-    glowTexture = _G.Boss4TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor,
-    highLevelTexture = _G.Boss4TargetFrame.TargetFrameContent.TargetFrameContentContextual.HighLevelTexture,
-    frameFlash = _G.Boss4TargetFrame.threatIndicator,
     frameTexture = _G.Boss4TargetFrame.TargetFrameContainer.FrameTexture,
-    levelText = _G.Boss4TargetFrame.TargetFrameContent.TargetFrameContentMain.LevelText,
   },
   boss5 =
   {
@@ -218,11 +194,7 @@ addonTable.globalUnitVariables =
     powerBarTextLeft = _G.Boss5TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.LeftText,
     powerBarTextMiddle = _G.Boss5TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.ManaBarText,
     powerBarTextRight = _G.Boss5TargetFrame.TargetFrameContent.TargetFrameContentMain.ManaBar.RightText,
-    glowTexture = _G.Boss5TargetFrame.TargetFrameContent.TargetFrameContentMain.ReputationColor,
-    highLevelTexture = _G.Boss5TargetFrame.TargetFrameContent.TargetFrameContentContextual.HighLevelTexture,
-    frameFlash = _G.Boss5TargetFrame.threatIndicator,
     frameTexture = _G.Boss5TargetFrame.TargetFrameContainer.FrameTexture,
-    levelText = _G.Boss5TargetFrame.TargetFrameContent.TargetFrameContentMain.LevelText,
   },
   party1 =
   {

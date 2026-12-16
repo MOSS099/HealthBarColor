@@ -3,7 +3,6 @@ local addon = addonTable.addon
 
 addonTable.classColors = {}
 addonTable.reactionColors = {}
-addonTable.selectionColors = {}
 addonTable.powerColors = {}
 addonTable.debuffColors = {}
 addonTable.colorMixins = {}

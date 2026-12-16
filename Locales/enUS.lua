@@ -110,9 +110,6 @@ L["excludePowerBar_desc"] = "Exclude the Power Bar from getting a Texture applie
 --Dark Frames
 L["DarkFrames_name"] = "Dark Frames"
 L["DarkFrames_desc"] = "Use dark unit frame textures."
---BetterBossFrames
-L["BetterBossFrames_name"] = "BetterBossFrames"
-L["BetterBossFrames_desc"] = "Remove the artwork around the Boss Frames and resize their health bars for better visual clarity."
 --Glow
 L["Glow_name"] = "Glow"
 L["Glow_desc"] = "Hide or recolor the Reputation Color (the glow beneath the unit's name)."
@@ -158,14 +155,11 @@ L["Overabsorb_desc"] = "Show absorbs that exceed maximum health on a separate ba
 --MinimapButton
 L["MinimapButton_name"] = "Minimap Button"
 L["MinimapButton_desc"] = "Create a minimap button to access the add-on settings."
---PartyColor
-L["PartyColor"] = "Party Color"
 --PersonalResourceDisplay
 L["PersonalResourceDisplay_name"] = "Personal Resource Display"
 L["PersonalResourceDisplay_name_short"] = "Pers. Res. Display"
 L["PersonalResourceDisplay_desc"] = "Enable texture and color options for the personal resource display."
 --Profile Management:
-L["profile_management_group_name"] = "Profile Management"
 L["share_profile_title"] = "Import/Export Profile"
 L["share_profile_header"] = "Share your profile or import one"
 L["share_profile_desc_row1"] = "To export your current profile copy the code below."

@@ -79,7 +79,6 @@ function addon:CreateAllUnits()
       hbc_unit:PrepareHealthBarTexture()
     end
   end
-  self:ApplyOverrides() --Prototyoes HBC_UnitOverrides.lua
 end
 
 function addon:GetUnit(unitName)
