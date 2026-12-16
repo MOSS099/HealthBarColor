@@ -32,5 +32,6 @@ Options\ProfilesTabOptions.lua
 
 UnitManager.lua
 Prototypes\ReplacementHealthBar.lua
+Prototypes\FontModule.lua
 
 modules_Camelot.xml

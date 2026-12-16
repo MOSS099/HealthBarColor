@@ -220,8 +220,9 @@ end
   Name Text
   ]]
 
+-- Returns whether the font was applied.
 function hbc_unit:SetNameFont(font, fontSize, outlinemode)
-  self.nameText:SetFont(font, fontSize, addon:NormalizeFontFlags(outlinemode))
+  return self.nameText:SetFont(font, fontSize, addon:NormalizeFontFlags(outlinemode))
 end
 
 function hbc_unit:SetNameToClassColor()
