@@ -8,20 +8,19 @@
   <Script file="Modules\_shared_\BackgroundTextures.lua"/>
   <Script file="Modules\_shared_\Textures.lua"/>
   <Script file="Modules\_shared_\MinimapButton.lua"/>
-<!--_retail_-->
-  <Script file="Modules\_retail_\BiggerPetHealthBar.lua"/>
-  <Script file="Modules\_retail_\Glow.lua"/>
-  <Script file="Modules\_retail_\HideClassPowerBar.lua"/>
-  <Script file="Modules\_retail_\DebuffHighlight.lua"/>
-  <Script file="Modules\_retail_\Overabsorb.lua"/>
+  <Script file="Modules\_shared_\BiggerPetHealthBar.lua"/>
+  <Script file="Modules\_shared_\Glow.lua"/>
+  <Script file="Modules\_shared_\HideClassPowerBar.lua"/>
+  <Script file="Modules\_shared_\DebuffHighlight.lua"/>
+  <Script file="Modules\_shared_\Overabsorb.lua"/>
   <!--
   Preparation for a new FrameColor.
-  <Script file="Modules\_retail_\FrameColorSkin.lua"/>
+  <Script file="Modules\_shared_\FrameColorSkin.lua"/>
   -->
-  <Script file="Modules\_retail_\PartyColor.lua"/>
-  <Script file="Modules\_retail_\HideTotemFrame.lua"/>
+  <Script file="Modules\_shared_\PartyColor.lua"/>
+  <Script file="Modules\_shared_\HideTotemFrame.lua"/>
   <!--
-  <Script file="Modules\_retail_\PersonalResourceDisplay.lua"/>
+  <Script file="Modules\_shared_\PersonalResourceDisplay.lua"/>
   -->
 <!--_camelot_-->
   <Script file="Modules\_camelot_\BiggerHealthBar.lua"/>

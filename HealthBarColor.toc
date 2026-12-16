@@ -23,7 +23,7 @@ Utils\HookRegistry.lua
 Utils\CombatLockdownRegistry.lua
 Utils\ProfileSharing.lua
 
-Options\OptionsFrame_retail.lua
+Options\OptionsFrame.lua
 Options\HealthBarsTabOptions.lua
 Options\ModulesTabOptions.lua
 Options\ColorsTabOptions.lua
