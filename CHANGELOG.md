@@ -3,6 +3,7 @@
 #### Added
 * DebuffHighlight is back (retail and Forever): the player's health bar is highlighted in the debuff color while you have a debuff that you can dispel. Choose between a fill and a gradient overlay with an optional pulsing glow, and test it with a debuff type of your choice. Enable it in the Modules tab.
 * Addon Colors: added a debuff color for bleeds.
+* Fonts: the player's alternate power text can be colored by power type.
 
 #### Updated
 * BiggerHealthBar: the player frame now uses its own health bar instead of resizing Blizzard's (retail and Forever).

@@ -52,6 +52,7 @@ addonTable.globalUnitVariables =
     powerBarTextMiddle = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.ManaBarText,
     powerBarTextRight = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.RightText,
     -- Forever has no Monks (and no MonkStaggerBar), only AlternatePowerBar.
+    alternatePowerBar = _G.AlternatePowerBar,
     alternatePowerBarTextLeft = _G.AlternatePowerBar.LeftText,
     alternatePowerBarTextMiddle = _G.AlternatePowerBarText,
     alternatePowerBarTextRight = _G.AlternatePowerBar.RightText,

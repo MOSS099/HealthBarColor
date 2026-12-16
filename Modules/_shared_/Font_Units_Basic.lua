@@ -15,6 +15,7 @@ local units = {"player", "pet", "boss1", "boss2", "boss3", "boss4", "boss5", "pa
 
 for _, unit in pairs(units) do
   local module = addon:NewModule("Font_" .. unit)
+  Mixin(module, addonTable.hooks)
   function module:OnEnable()
     module.defaultFonts = {}
     local dbObj = CopyTable(addon.db.profile["Font_" .. unit])
@@ -102,7 +103,21 @@ for _, unit in pairs(units) do
     if unit == "player" then
       local defaultColor = {}
       defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a = hbc_unit.alternatePowerBarTextLeft:GetVertexColor()
-      hbc_unit:SetAlternatePowerTextToCustomColor(dbObj.customColorAlternatePower)
+      if dbObj.colorModeAlternatePower == 1 then
+        hbc_unit:SetAlternatePowerTextToCustomColor(dbObj.customColorAlternatePower)
+      else
+        local currentColor
+        local function update_alternate_power_font_color()
+          local color = hbc_unit:GetAlternatePowerColor()
+          -- MonkStaggerBar calls UpdateArt on every frame.
+          if color ~= currentColor then
+            currentColor = color
+            hbc_unit:SetAlternatePowerTextToCustomColor(color)
+          end
+        end
+        self:HookFunc(hbc_unit.alternatePowerBar, "UpdateArt", update_alternate_power_font_color)
+        update_alternate_power_font_color()
+      end
       local font = Media:Fetch("font", dbObj.powerFont) -- TODO implement a dropdown in gui to make this independent 
       local fontSize = dbObj.alternatePowerFontSize
       local outlinemode = addon:ConvertDbNumberToOutlinemode(dbObj.powerFontOutlineMode) 
@@ -119,6 +134,7 @@ for _, unit in pairs(units) do
   end
 
   function module:OnDisable()
+    self:DisableHooks()
     local hbc_unit = addon:GetUnit(unit)
     hbc_unit.updatePowerCallbacks["update_power_font_color"] = nil
     local defaultFonts = module.defaultFonts

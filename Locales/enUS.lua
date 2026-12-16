@@ -48,7 +48,7 @@ L["nameFontSize"] = "Name - Size"
 L["healthFontSize"] = "Health - Size"
 L["powerFontSize"] = "Power - Size"
 L["alternatePowerFontSize"] = " Alternate - Power - Size"
-L["alterNatePowerFontColor"] = "Alternate Power"
+L["alterNatePowerFontColor"] = "color alternate power"
 --Units
 L["player"] = "Player"
 L["target"] = "Target"

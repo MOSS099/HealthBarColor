@@ -315,9 +315,13 @@ function hbc_unit:SetPowerTextFont(font, fontSize, outlinemode)
   end
 end
 
+-- Same fallback as SetPowerBarColor: not every power type has an addon color (e.g. vehicles with FUEL or AMMOSLOT).
+local function get_power_color(powerToken)
+  return (addonTable.powerColors[powerToken] or addonTable.powerColors["MANA"]).powerColor
+end
+
 function hbc_unit:SetPowerTextToPowerColor()
-  -- Same fallback as SetPowerBarColor: not every power type has an addon color (e.g. vehicles with FUEL or AMMOSLOT).
-  local color = (addonTable.powerColors[self.powerToken] or addonTable.powerColors["MANA"]).powerColor
+  local color = get_power_color(self.powerToken)
   for _, text in pairs(
     {
       self.powerBarTextLeft,
@@ -356,6 +360,16 @@ function hbc_unit:SetAlternatePowerTextFont(font, fontSize, outlinemode)
   ) do
     text:SetFont(font, fontSize, addon:NormalizeFontFlags(outlinemode))
   end
+end
+
+-- Color of the power that the alternate power bar shows.
+function hbc_unit:GetAlternatePowerColor()
+  -- Only set by MonkStaggerBar: Blizzard's color for the current stagger level (green, yellow, red).
+  local staggerColor = self.alternatePowerBar.overrideArtInfo
+  if staggerColor then
+    return staggerColor
+  end
+  return get_power_color(self.alternatePowerBar.powerName)
 end
 
 function hbc_unit:SetAlternatePowerTextToCustomColor(color)

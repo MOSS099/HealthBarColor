@@ -48,6 +48,7 @@ addonTable.globalUnitVariables =
     powerBarTextLeft = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.LeftText,
     powerBarTextMiddle = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.ManaBarText,
     powerBarTextRight = _G.PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar.RightText,
+    alternatePowerBar = addonTable.playerClass == "MONK" and _G.MonkStaggerBar or _G.AlternatePowerBar,
     alternatePowerBarTextLeft = addonTable.playerClass == "MONK" and _G.MonkStaggerBar.LeftText or _G.AlternatePowerBar.LeftText,
     alternatePowerBarTextMiddle = addonTable.playerClass == "MONK" and _G.MonkStaggerBarText or _G.AlternatePowerBarText,
     alternatePowerBarTextRight = addonTable.playerClass == "MONK" and _G.MonkStaggerBar.RightText or _G.AlternatePowerBar.RightText,
