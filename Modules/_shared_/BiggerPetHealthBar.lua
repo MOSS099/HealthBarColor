@@ -3,7 +3,8 @@
 -- replaces it by a copy without the divider between the health and the mana field, hides the power bar and
 -- stretches the health bar over both fields.
 -- The textures are 256x128 crops of the atlas file around the frame art
--- (_forever_\BlizzardInterfaceArt\_exports\BiggerPetHealthBar\build_pet.py). The atlas rect is read with
+-- (_forever_\BlizzardInterfaceArt\_exports\BiggerPetHealthBar\build_pet.py, the Forever mask is cleaned up
+-- by fix_pet_c60_mask.ps1). The atlas rect is read with
 -- C_Texture.GetAtlasInfo at runtime and mapped into the crop, so tex coords and geometry follow the atlas.
 local _, addonTable = ...
 local addon = addonTable.addon

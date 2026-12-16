@@ -69,8 +69,9 @@ local function getLayout()
     -- 0.5 overlap on every side that the mask cuts away.
     anchor = { "TOPLEFT", getHealthBarsContainer(), "TOPLEFT", 1, 1 },
     size = { 122, 26.5 },
-    -- Cut from the frame art (build_c60_mask.py) in the frame texture's 512x256 layout: full texture size in UI
-    -- units, its TOPLEFT on the frame's TOPLEFT (17 - 87 - 1, -14.5 + 46 - 1 from the bar).
+    -- Cut from the frame art (build_c60_mask.py, corners cleaned up by fix_c60_mask_corners.ps1) in the frame
+    -- texture's 512x256 layout: full texture size in UI units, its TOPLEFT on the frame's TOPLEFT
+    -- (17 - 87 - 1, -14.5 + 46 - 1 from the bar).
     mask =
     {
       texture = paths.biggerHealthBarMask,
