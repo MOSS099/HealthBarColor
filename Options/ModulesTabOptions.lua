@@ -430,7 +430,7 @@ for i, glowUnit in ipairs(glowUnits) do
   {
     order = 2 * i - 1,
     name = L[glowUnit.unit],
-    desc = " ",
+    desc = "",
     type = "select",
     values = glowUnit.colorModes,
     get = function()
