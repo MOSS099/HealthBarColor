@@ -17,5 +17,3 @@ function addon:OnCombatEnd()
   queue = {}
   self:UnregisterEvent("PLAYER_REGEN_ENABLED")
 end
-
-

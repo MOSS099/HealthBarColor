@@ -10,9 +10,9 @@ local L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 
 function addon:ShareProfile()
   --AceSerialize
-  local serialized_profile = self:Serialize(self.db.profile) 
+  local serialized_profile = self:Serialize(self.db.profile)
   --LibDeflate
-  local compressed_profile = LibDeflate:CompressZlib(serialized_profile) 
+  local compressed_profile = LibDeflate:CompressZlib(serialized_profile)
   local encoded_profile = LibDeflate:EncodeForPrint(compressed_profile)
   return encoded_profile
 end

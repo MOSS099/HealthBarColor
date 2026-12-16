@@ -11,7 +11,7 @@ local addon = addonTable.addon
 
 local units = {"target", "focus"}
 
-for _, unit in pairs(units) do 
+for _, unit in pairs(units) do
   local module = addon:NewModule("Glow_" .. unit)
   Mixin(module, addonTable.hooks)
   function module:OnEnable()
@@ -81,8 +81,8 @@ function module:OnEnable()
     return
   end
   if not Player.glowTexture then
-    local Target = addon:GetUnit("target") 
-    local atlas = Target.glowTexture:GetAtlas() 
+    local Target = addon:GetUnit("target")
+    local atlas = Target.glowTexture:GetAtlas()
     local xOfs, yOfs = select(4,Target.glowTexture:GetPoint(1)) --topright
     xOfs = -xOfs --mirror horizontal
     if addonTable.isCamelot then
@@ -92,8 +92,8 @@ function module:OnEnable()
     end
     local layer, sublayer = Target.glowTexture:GetDrawLayer()
     Player.glowTexture = PlayerFrame.PlayerFrameContent.PlayerFrameContentMain:CreateTexture(nil, layer, nil, sublayer)
-    Player.glowTexture:SetAtlas(atlas, true) 
-    Player.glowTexture:SetPoint("TOPLEFT", xOfs, yOfs) 
+    Player.glowTexture:SetAtlas(atlas, true)
+    Player.glowTexture:SetPoint("TOPLEFT", xOfs, yOfs)
     Player.glowTexture:SetTexCoord(1, 0, 0, 1) --mirror horizontal
   end
   if dbObj.colorModeGlow == 1 then

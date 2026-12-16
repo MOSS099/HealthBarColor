@@ -5,15 +5,15 @@ local Media = LibStub("LibSharedMedia-3.0")
 local fonts = Media:List("font")
 
 local dropdDownWidth = 1.76
-local options = 
+local options =
 {
   name = " ",
   handler = addon,
   type = "group",
   childGroups = "select",
-  args = 
+  args =
   {
-    UniversalFontSettings = 
+    UniversalFontSettings =
     {
       order = 0,
       name = "",
@@ -24,7 +24,7 @@ local options =
         --Font selection dropdowns
       },
     },
-    newline = 
+    newline =
     {
       order = 0.1,
       type = "description",
@@ -37,7 +37,7 @@ local options =
 --Font modules
 local fontModules = addonTable.fontModules
 
-local fontTypes = 
+local fontTypes =
 {
   "nameFont",
   "healthFont",
@@ -45,7 +45,7 @@ local fontTypes =
 }
 --create font and outline selection dropdowns
 for k, fontType in pairs(fontTypes) do
-  options.args.UniversalFontSettings.args[fontType] = 
+  options.args.UniversalFontSettings.args[fontType] =
   {
     order = k,
     type = "select",
@@ -53,8 +53,8 @@ for k, fontType in pairs(fontTypes) do
     values = fonts,
     get = function()
       for i, v in next, fonts do
-        if v == addon.db.profile.Font_player[fontType] then 
-          return i 
+        if v == addon.db.profile.Font_player[fontType] then
+          return i
         end
       end
     end,
@@ -68,7 +68,7 @@ for k, fontType in pairs(fontTypes) do
     width = dropdDownWidth,
   }
   local fontTypeOutlineMode = fontType .. "OutlineMode"
-  options.args.UniversalFontSettings.args[fontTypeOutlineMode] = 
+  options.args.UniversalFontSettings.args[fontTypeOutlineMode] =
   {
     order = k + #fontTypes,
     name = L["outlineMode"],

@@ -8,7 +8,7 @@ local tostring = tostring
 local next = next
 local pairs = pairs
 
-local doNothing = function() 
+local doNothing = function()
   return  --from personal testing return end was slightly faster than an empty function
 end
 
@@ -40,7 +40,7 @@ function HooksMixin:HookScript(frame, handler, callback)
   if not registry[self] then
     registry[self] = {}
   end
-  registry[self][id] = 
+  registry[self][id] =
   {
     ["key1"] = frame,
     ["key2"] = handler,
@@ -81,7 +81,7 @@ function HooksMixin:HookFunc(arg1, arg2, arg3)
   if not registry[self] then
     registry[self] = {}
   end
-  registry[self][id] = 
+  registry[self][id] =
   {
     ["key1"] = obj,
     ["key2"] = functionName,
@@ -96,6 +96,3 @@ function HooksMixin:DisableHooks()
     callbacks[id.key1][id.key2][self] = doNothing
   end
 end
-
-
-

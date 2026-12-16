@@ -2,7 +2,7 @@ local _, addonTable = ...
 local addon = addonTable.addon
 
 local module = addon:NewModule("DarkFrames")
-local frameColor = 
+local frameColor =
 {
   r = 0.2,
   g = 0.2,

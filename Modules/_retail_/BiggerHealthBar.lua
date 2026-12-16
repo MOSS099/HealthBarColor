@@ -61,10 +61,10 @@ local textures =
 
 local resourceBars =
 {
-	addonTable.globalUnitVariables.player.powerBar,
-	InsanityBarFrame,
-	AlternatePowerBar,
-	MonkStaggerBar,
+  addonTable.globalUnitVariables.player.powerBar,
+  InsanityBarFrame,
+  AlternatePowerBar,
+  MonkStaggerBar,
   DemonHunterSoulFragmentsBar,
   EvokerEbonMightBar,
 }

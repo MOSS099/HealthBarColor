@@ -2,35 +2,35 @@ local addonName, addonTable = ...
 local addon = addonTable.addon
 local L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 
-local options = 
+local options =
 {
   name = "",
   handler = addon,
   type = "group",
   childGroups = "tab",
-  args = 
+  args =
   {
-    ImportExportPofile = 
+    ImportExportPofile =
     {
       order = 2,
       name = L["share_profile_title"],
       type = "group",
-      args = 
+      args =
       {
-        Header = 
+        Header =
         {
           order = 1,
           name = L["share_profile_header"],
           type = "header",
         },
-        Desc = 
+        Desc =
         {
           order = 2,
           name = L["share_profile_desc_row1"] .. "\n" .. L["share_profile_desc_row2"],
           fontSize = "medium",
           type = "description",
         },
-        Textfield = 
+        Textfield =
         {
           order = 3,
           name = L["share_profile_input_name"],
@@ -38,24 +38,24 @@ local options =
           type = "input",
           multiline = 20,
           width = "full",
-          confirm = function() 
-              return L["share_profile_input_desc"] 
+          confirm = function()
+              return L["share_profile_input_desc"]
           end,
-          get = function() 
-              return addon:ShareProfile() 
+          get = function()
+              return addon:ShareProfile()
           end,
-          set = function(self, input) 
+          set = function(self, input)
               addon:ImportProfile(input)
-              ReloadUI() 
-          end, 
+              ReloadUI()
+          end,
         },
       },
     },
   },
-} 
+}
 
 function addon:GetProfilesTabOptions()
-  local profile_options = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db) 
+  local profile_options = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
   local LDS = LibStub("LibDualSpec-1.0")
   --add dual specc support
   LDS:EnhanceDatabase(self.db, addonName)

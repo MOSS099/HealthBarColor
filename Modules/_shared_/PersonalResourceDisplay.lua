@@ -109,5 +109,3 @@ function module:OnDisable()
   hbc_unit.updateHealthCallbacks["update_personal_resource_display_health_bar_color"] = nil
   hbc_unit.updatePowerCallbacks["update_personal_resource_display_power_bar_color"] = nil
 end
-
-

@@ -4,7 +4,7 @@ local addon = addonTable.addon
 local module = addon:NewModule("HideClassPowerBar")
 Mixin(module, addonTable.hooks)
 
-local classPowerBars = 
+local classPowerBars =
 {
   ["ROGUE"]       = RogueComboPointBarFrame,
   ["DRUID"]       = DruidComboPointBarFrame,
@@ -18,7 +18,7 @@ local classPowerBars =
 
 function module:OnEnable()
   local classPowerBar = classPowerBars[addonTable.playerClass]
-  if not classPowerBar then 
+  if not classPowerBar then
     return
   end
   self:HookScript(classPowerBar, "OnShow", function()
@@ -30,7 +30,7 @@ end
 function module:OnDisable()
   self:DisableHooks()
   local classPowerBar = classPowerBars[addonTable.playerClass]
-  if classPowerBar then 
+  if classPowerBar then
     classPowerBar:Show()
   end
 end

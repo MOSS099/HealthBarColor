@@ -106,9 +106,9 @@ function module:OnDisable()
 
     local glow = hbc_unit.overAbsorbGlow
     local blizzardBar = hbc_unit:GetBlizzardHealthBar()
-		glow:ClearAllPoints()
-		glow:SetPoint("TOPLEFT", blizzardBar, "TOPRIGHT", -7, 0)
-		glow:SetPoint("BOTTOMLEFT", blizzardBar, "BOTTOMRIGHT", -7, 0)
+    glow:ClearAllPoints()
+    glow:SetPoint("TOPLEFT", blizzardBar, "TOPRIGHT", -7, 0)
+    glow:SetPoint("BOTTOMLEFT", blizzardBar, "BOTTOMRIGHT", -7, 0)
 
     if hbc_unit.replacementHealthBar then
       hbc_unit.replacementHealthBar:ResetOverAbsorbGlow()

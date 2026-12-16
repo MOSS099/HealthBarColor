@@ -95,4 +95,3 @@ function addon:GetAllUnits()
   end
   return units
 end
-

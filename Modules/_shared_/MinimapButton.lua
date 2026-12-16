@@ -11,13 +11,13 @@ function module:OnEnable()
     Icon = LibStub("LibDBIcon-1.0")
   end
   if not IconObj then
-    IconObj = LibStub("LibDataBroker-1.1"):NewDataObject(addonName, 
+    IconObj = LibStub("LibDataBroker-1.1"):NewDataObject(addonName,
     {
       type = "launcher",
       label = addonName,
       icon = addonTable.texturePaths.portraitIcon,
-      OnClick = function(self, button) 
-        addon:SlashCommand() 
+      OnClick = function(self, button)
+        addon:SlashCommand()
       end,
       OnTooltipShow = function(tooltip)
         tooltip:AddLine(addonName)
