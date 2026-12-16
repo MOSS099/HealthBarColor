@@ -376,7 +376,6 @@ end
 
 -- Blizzard_UnitFrame\Shared\UnitFrame.xml. The colors are created from C_UIColor.GetColors when the UI loads
 -- (Blizzard_SharedXMLBase\Color.lua).
-local ABSORB_OVERLAY_TEXTURE = "Interface\\RaidFrame\\Shield-Overlay"
 local OVER_ABSORB_GLOW_TEXTURE = "Interface\\RaidFrame\\Shield-Overshield"
 local OVER_HEAL_ABSORB_GLOW_TEXTURE = "Interface\\RaidFrame\\Absorb-Overabsorb"
 local GLOW_WIDTH = 16
@@ -418,19 +417,9 @@ function ReplacementHealthBarMixin:CreatePrediction()
   segments.healAbsorbs = createSegment(barTexture, HEALTHBAR_HEAL_ABSORB_COLOR, true)
   segments.myHeals = createSegment(barTexture, HEALTHBAR_MY_HEAL_PREDICTION_COLOR, false)
   segments.otherHeals = createSegment(segments.myHeals:GetStatusBarTexture(), HEALTHBAR_OTHER_HEAL_PREDICTION_COLOR, false)
+  -- Without the lines of Blizzard's LinedStatusBarOverlaySegmentTemplate: Overabsorb marks its part with the same texture.
   segments.damageAbsorbs = createSegment(segments.otherHeals:GetStatusBarTexture(), HEALTHBAR_TOTAL_ABSORB_COLOR, false)
   self.segments = segments
-
-  -- Lines on top of the absorb fill (LinedStatusBarOverlaySegmentTemplate).
-  local absorbFill = segments.damageAbsorbs:GetStatusBarTexture()
-  local absorbOverlay = segments.damageAbsorbs:CreateTexture()
-  absorbOverlay:SetTexture(ABSORB_OVERLAY_TEXTURE, "REPEAT", "REPEAT")
-  absorbOverlay:SetHorizTile(true)
-  absorbOverlay:SetVertTile(true)
-  local layer, sublevel = absorbFill:GetDrawLayer()
-  absorbOverlay:SetDrawLayer(layer, sublevel + 1)
-  absorbOverlay:SetAllPoints(absorbFill)
-  absorbOverlay:AddMaskTexture(mask)
 
   local glowFrame = CreateFrame("Frame", nil, bar)
   glowFrame:SetAllPoints(bar)
