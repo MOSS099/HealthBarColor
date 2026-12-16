@@ -10,6 +10,7 @@
 #### Fixes
 * BiggerHealthBar: fixed the uneven corners of the player's and the pet's health bar on Forever.
 * Glow: fixed the offset glow of the player frame on Forever.
+* Fonts: fixed a Lua error when the power text uses the power color and a unit has a special power type (e.g. vehicles).
 
 #### Removed
 * Support for all Classic versions (Vanilla, TBC, Wrath, Cata, Mists). HealthBarColor now only supports retail and Forever.

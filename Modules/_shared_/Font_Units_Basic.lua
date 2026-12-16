@@ -102,14 +102,7 @@ for _, unit in pairs(units) do
     if unit == "player" then
       local defaultColor = {}
       defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a = hbc_unit.alternatePowerBarTextLeft:GetVertexColor()
-      if dbObj.colorModeAlternatePower == 1 then
-        hbc_unit:SetAlternatePowerTextToCustomColor(dbObj.customColorAlternatePower)
-      else
-        hbc_unit.updatePowerCallbacks["update_alternate_power_font_color"] = function()
-          hbc_unit:SetAlternatePowerTextToAlternatePowerColor()
-        end
-        hbc_unit:SetAlternatePowerTextToAlternatePowerColor()
-      end
+      hbc_unit:SetAlternatePowerTextToCustomColor(dbObj.customColorAlternatePower)
       local font = Media:Fetch("font", dbObj.powerFont) -- TODO implement a dropdown in gui to make this independent 
       local fontSize = dbObj.alternatePowerFontSize
       local outlinemode = addon:ConvertDbNumberToOutlinemode(dbObj.powerFontOutlineMode) 

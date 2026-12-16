@@ -91,7 +91,6 @@ local defaults = {
       alternatePowerFont = "Friz Quadrata TT", -- currently not used will use power font setting
       alternatePowerFontSize = 10,
       alternatePowerFontOutlineMode = 2, -- currently not used will use power font setting
-      colorModeAlternatePower = 1,
       customColorAlternatePower =
       {
         r = 1,

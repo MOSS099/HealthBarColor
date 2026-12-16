@@ -287,26 +287,8 @@ for k, module in pairs(fontModules) do
       max = 40,
       step = 1,
     }
-    --[[
-      -- TODO implement alternate power type
-    options.args[module].args.colorModeAlternatePower = 
-    {
-      name = "color alternate power",
-      order = 10,
-      type = "select",
-      values = {L["optionCustom"], L["optionPower"]},
-      sorting = {1,2},
-      get = "GetStatus",
-      set = "SetStatus",
-    }
-    ]]
     options.args[module].args.customColorAlternatePower = 
     {
-      --[[
-      hidden = function()
-        return addon.db.profile[module].colorModeAlternatePower ~= 1 and true or false
-      end,
-      ]]
       name = L["alterNatePowerFontColor"],
       order = 10.1,
       type = "color",

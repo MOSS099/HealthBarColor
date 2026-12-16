@@ -94,7 +94,6 @@ end
 
 function hbc_unit:GetUnitHealthData()
   self.maxHealth = UnitHealthMax(self.UnitId) -- secretvalue
-  self.currentHealth = UnitHealth(self.UnitId) -- secretvalue
   self.missingHealth = UnitHealthMissing(self.UnitId) -- secretvalue
 end
 
@@ -317,7 +316,8 @@ function hbc_unit:SetPowerTextFont(font, fontSize, outlinemode)
 end
 
 function hbc_unit:SetPowerTextToPowerColor()
-  local color = addonTable.powerColors[self.powerToken].powerColor
+  -- Same fallback as SetPowerBarColor: not every power type has an addon color (e.g. vehicles with FUEL or AMMOSLOT).
+  local color = (addonTable.powerColors[self.powerToken] or addonTable.powerColors["MANA"]).powerColor
   for _, text in pairs(
     {
       self.powerBarTextLeft,
@@ -355,18 +355,6 @@ function hbc_unit:SetAlternatePowerTextFont(font, fontSize, outlinemode)
     }
   ) do
     text:SetFont(font, fontSize, addon:NormalizeFontFlags(outlinemode))
-  end
-end
-
-function hbc_unit:SetAlternatePowerTextToAlternatePowerColor()
-  for _, text in pairs(
-    {
-      self.alternatePowerBarTextLeft,
-      self.alternatePowerBarTextMiddle,
-      self.alternatePowerBarTextRight
-    }
-  ) do
-    text:SetTextColor(self.alternatePowerColor.r, self.alternatePowerColor.g, self.alternatePowerColor.b, self.alternatePowerColor.a)
   end
 end
 

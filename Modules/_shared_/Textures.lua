@@ -86,11 +86,6 @@ function module:OnDisable()
     boss4 = "UI-HUD-UnitFrame-Target-Boss-Small-PortraitOff-Bar-Health",
     boss5 = "UI-HUD-UnitFrame-Target-Boss-Small-PortraitOff-Bar-Health",
   }
-  local unotPowerBarAtlasPaths =
-  {
-    --TODO find poweratlas paths
-    --It gets reset to default on spending power or changing target so very low prio
-  }
   for _, hbc_unit in pairs(hbc_units) do
     hbc_unit.RestoreHealthBarToDefault = nil --Restore the meta function
     if hbc_unit.updateFullCallbacks["update_health_bar_color"] then
@@ -101,10 +96,7 @@ function module:OnDisable()
     if healthBarAtlasPath then
         hbc_unit.healthBarTexture:SetAtlas(healthBarAtlasPath)
     end
-    local powerBarAtalsPath = unotPowerBarAtlasPaths[hbc_unit.UnitId]
-    if powerBarAtalsPath then
-      hbc_unit.powerBarTexture:SetAtlas(powerBarAtalsPath)
-    end
+    -- The power bar texture is not restored here, Blizzard resets it on spending power or changing target.
   end
   -- Alternate Power Bars
   -- Mana
