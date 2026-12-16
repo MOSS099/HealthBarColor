@@ -11,12 +11,7 @@
 local _, addonTable = ...
 local addon = addonTable.addon
 
-local units
-if addonTable.isVanilla then
-  units = {"target", "targettarget"}
-else
-  units = {"target", "targettarget", "focus", "focustarget"}
-end
+local units = {"target", "targettarget", "focus", "focustarget"}
 
 for _, unit in pairs(units) do
   local module = addon:NewModule("HealthBarColor_" .. unit)
@@ -76,9 +71,6 @@ for _, unit in pairs(units) do
       addon:ReloadModule("Textures") --Textures will call update_health_bar_color
     else
       hbc_unit.updateFullCallbacks["update_health_bar_color"]()
-    end
-    if addonTable.isClassic then
-      hbc_unit.healthBar.lockColor = true
     end
   end
 

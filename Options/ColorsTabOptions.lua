@@ -39,7 +39,6 @@ local options =
     },
     debuffColors =
     {
-      hidden = not addonTable.isRetail,
       order = 4,
       name = L["debuffColors"],
       type = "group",

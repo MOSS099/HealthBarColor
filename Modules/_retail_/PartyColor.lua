@@ -5,10 +5,6 @@ local UnitClass = UnitClass
 local TextureKitConstants = TextureKitConstants
 local MAX_PARTY_MEMBERS = MAX_PARTY_MEMBERS
 
--- UnitClass like Blizzard's own unit frames (CompactUnitFrame): UnitClassBase gave wrong colors for AI followers.
--- The class token can be secret (SecretWhenUnitIdentityRestricted) and must never be used as a table key.
-local isSecret = issecretvalue or function() return false end
-
 -- Shared by Retail and Forever: both load the same Mainline PartyMemberFrame code.
 -- White "-Status" fills are tinted with the class gradient, the plain atlases are Blizzard's defaults.
 local ATLAS_PLAYER_STATUS = "UI-HUD-UnitFrame-Party-PortraitOn-Bar-Health-Status"
@@ -40,9 +36,11 @@ end
 
 local function apply_class_color(memberFrame, statusAtlas, defaultAtlas)
   local texture = get_health_texture(memberFrame)
+  -- UnitClass like Blizzard's own unit frames (CompactUnitFrame): UnitClassBase gave wrong colors for AI followers.
   local class = select(2, UnitClass(memberFrame.unit))
-  -- Check for a secret first: a secret token must not be compared or tested.
-  if isSecret(class) then
+  -- The class token can be secret (SecretWhenUnitIdentityRestricted).
+  -- Check for a secret first: a secret token must not be compared, tested or used as a table key.
+  if issecretvalue(class) then
     local color = addon:GetSecretClassColor(class)
     if not color then
       reset_texture(texture, defaultAtlas)

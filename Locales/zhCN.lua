@@ -117,15 +117,12 @@ L["BetterBossFrames_desc"] = "移除首领框体装饰并调整生命条大小�
 --Glow
 L["Glow_name"] = "光晕"
 L["Glow_desc"] = "隐藏或重新着色单位名称下方的声望光晕。"
---BiggerHealthBar for retail
+--BiggerHealthBar
 L["BiggerHealthBar_name"] = "增大生命条"
 L["BiggerHealthBar_desc"] = "调整玩家生命条尺寸，覆盖整个内部框体。"
---BiggerPetHealthBar for retail
+--BiggerPetHealthBar
 L["BiggerPetHealthBar_name"] = "增大生命条"
 L["BiggerPetHealthBar_desc"] = "调整宠物生命条尺寸，覆盖宠物框体的生命和能量区域。隐藏宠物的能量条。"
---BiggerHealthBars for classic the plural is not a typo
-L["BiggerHealthBars_name"] = "增大生命条"
-L["BiggerHealthBars_desc"] = "为玩家和目标使用更大的生命条。"
 --PartyColor
 L["PartyColor_name"] = "队伍颜色"
 L["PartyColor_desc"] = "为队伍框体启用职业颜色（非团队样式）。"

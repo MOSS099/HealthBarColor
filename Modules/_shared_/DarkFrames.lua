@@ -24,21 +24,19 @@ function module:Recolor(desaturation, r, g, b, a)
     hbc_unit.frameTexture:SetDesaturation(desaturation)
     hbc_unit.frameTexture:SetVertexColor(r,g,b,a)
   end
-  if addonTable.isRetail then
-    for _, texture in pairs(
-      {
-        PlayerFrame.PlayerFrameContainer.AlternatePowerFrameTexture,
-        PlayerFrame.PlayerFrameContainer.VehicleFrameTexture,
-        PlayerFrame.PlayerFrameContent.PlayerFrameContentContextual.PlayerPortraitCornerIcon,
-        PartyFrame.MemberFrame1.Texture,
-        PartyFrame.MemberFrame2.Texture,
-        PartyFrame.MemberFrame3.Texture,
-        PartyFrame.MemberFrame4.Texture,
-        PetFrameTexture
-      }
-    ) do
-      texture:SetDesaturation(desaturation)
-      texture:SetVertexColor(r,g,b,a)
-    end
+  for _, texture in pairs(
+    {
+      PlayerFrame.PlayerFrameContainer.AlternatePowerFrameTexture,
+      PlayerFrame.PlayerFrameContainer.VehicleFrameTexture,
+      PlayerFrame.PlayerFrameContent.PlayerFrameContentContextual.PlayerPortraitCornerIcon,
+      PartyFrame.MemberFrame1.Texture,
+      PartyFrame.MemberFrame2.Texture,
+      PartyFrame.MemberFrame3.Texture,
+      PartyFrame.MemberFrame4.Texture,
+      PetFrameTexture
+    }
+  ) do
+    texture:SetDesaturation(desaturation)
+    texture:SetVertexColor(r,g,b,a)
   end
 end

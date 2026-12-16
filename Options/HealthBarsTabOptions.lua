@@ -21,25 +21,16 @@ local basic_options =
   L["optionCustom"],
   L["optionHealthValue"],
 }
-local basic_option_units
-if addonTable.isRetail then
-  basic_option_units =
-  {
-    [1] = "player",
-    [6] = "pet",
-    [7] = "boss1",
-    [8] = "boss2",
-    [9] = "boss3",
-    [10] = "boss4",
-    [11] = "boss5",
-  }
-else
-  basic_option_units =
-  {
-    [1] = "player",
-    [6] = "pet",
-  }
-end
+local basic_option_units =
+{
+  [1] = "player",
+  [6] = "pet",
+  [7] = "boss1",
+  [8] = "boss2",
+  [9] = "boss3",
+  [10] = "boss4",
+  [11] = "boss5",
+}
 
 local extended_options =
 {
@@ -51,22 +42,13 @@ local extended_options =
   L["optionBlizzard"] ,
   L["optionHealthValue"],
 }
-local extended_option_units
-if addonTable.isVanilla then
-  extended_option_units =
-  {
-    [2] = "target",
-    [3] = "targettarget",
-  }
-else
-  extended_option_units =
-  {
-    [2] = "target",
-    [3] = "targettarget",
-    [4] = "focus",
-    [5] = "focustarget",
-  }
-end
+local extended_option_units =
+{
+  [2] = "target",
+  [3] = "targettarget",
+  [4] = "focus",
+  [5] = "focustarget",
+}
 
 for key, unit in pairs(basic_option_units) do
   local moduleName = "HealthBarColor_" .. unit
@@ -168,7 +150,6 @@ end
 --Pet
 options.args.HealthBarColor_pet.args["BiggerPetHealthBar"] =
 {
-  hidden = not addonTable.isRetail,
   order = 4,
   name = L["BiggerPetHealthBar_name"],
   desc = L["BiggerPetHealthBar_desc"],
@@ -179,7 +160,6 @@ options.args.HealthBarColor_pet.args["BiggerPetHealthBar"] =
 --Player
 options.args.HealthBarColor_player.args["BiggerHealthBar"] =
 {
-  hidden = not addonTable.isRetail,
   order = 4,
   name = L["BiggerHealthBar_name"],
   desc = L["BiggerHealthBar_desc"],
@@ -189,7 +169,6 @@ options.args.HealthBarColor_player.args["BiggerHealthBar"] =
 }
 options.args.HealthBarColor_player.args["HideClassPowerBar"] =
 {
-  hidden = not addonTable.isRetail,
   order = 5,
   name = L["HideClassPowerBar_name"],
   desc = L["HideClassPowerBar_desc"],
@@ -199,7 +178,6 @@ options.args.HealthBarColor_player.args["HideClassPowerBar"] =
 }
 -- options.args.HealthBarColor_player.args["DebuffHighlight"] =
 -- {
---   hidden = not addonTable.isRetail,
 --   order = 6,
 --   name = L["DebuffColor_name"],
 --   desc = L["DebuffColor_desc"],
@@ -209,7 +187,6 @@ options.args.HealthBarColor_player.args["HideClassPowerBar"] =
 -- }
 options.args.HealthBarColor_player.args["HideTotemFrame"] =
 {
-  hidden = not addonTable.isRetail,
   order = 6,
   name = L["HideTotemFrame_name"],
   desc = L["HideTotemFrame_desc"],

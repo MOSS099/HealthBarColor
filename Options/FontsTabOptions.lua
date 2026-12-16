@@ -35,45 +35,7 @@ local options =
 }
 
 --Font modules
-local fontModules = {}
-if addonTable.isRetail then
-  fontModules = 
-  {
-    "Font_player",
-    "Font_pet",
-    "Font_target",
-    "Font_targettarget",
-    "Font_focus",
-    "Font_focustarget",
-    "Font_boss1",
-    "Font_boss2",
-    "Font_boss3",
-    "Font_boss4",
-    "Font_boss5",
-    "Font_party1",
-    "Font_party2",
-    "Font_party3",
-    "Font_party4",
-  }
-elseif addonTable.isWrath then
-  fontModules = 
-  {
-    "Font_player",
-    "Font_pet",
-    "Font_target",
-    "Font_targettarget",
-    "Font_focus",
-    "Font_focustarget",
-  }
-else
-  fontModules = 
-  {
-    "Font_player",
-    "Font_pet",
-    "Font_target",
-    "Font_targettarget",
-  }
-end
+local fontModules = addonTable.fontModules
 
 local fontTypes = 
 {
@@ -127,7 +89,7 @@ for k, fontType in pairs(fontTypes) do
 end
 
 --create units individual font settings
-for k, module in pairs(addonTable.fontModules) do 
+for k, module in pairs(fontModules) do 
   options.args[module] =
   {
     order = k,
@@ -313,7 +275,7 @@ for k, module in pairs(addonTable.fontModules) do
       set = "SetColor",
     }
   end
-  if module == "Font_player" and addonTable.isRetail then
+  if module == "Font_player" then
     options.args[module].args.alternatePowerFontSize = 
     {
       name = L["alternatePowerFontSize"],

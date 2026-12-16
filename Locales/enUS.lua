@@ -116,15 +116,12 @@ L["BetterBossFrames_desc"] = "Remove the artwork around the Boss Frames and resi
 --Glow
 L["Glow_name"] = "Glow"
 L["Glow_desc"] = "Hide or recolor the Reputation Color (the glow beneath the unit's name)."
---BiggerHealthBar for retail
+--BiggerHealthBar
 L["BiggerHealthBar_name"] = "BiggerHealthBar"
 L["BiggerHealthBar_desc"] = "Resizes the player's health bar to cover the entire inner player frame."
---BiggerPetHealthBar for retail
+--BiggerPetHealthBar
 L["BiggerPetHealthBar_name"] = "BiggerHealthBar"
 L["BiggerPetHealthBar_desc"] = "Resizes the pet's health bar to cover the health and power area of the pet frame. Hides the pet's power bar."
---BiggerHealthBars for classic the plural is not a typo
-L["BiggerHealthBars_name"] = "BiggerHealthBars"
-L["BiggerHealthBars_desc"] = "Use larger health bars for player and target frames."
 --PartyColor
 L["PartyColor_name"] = "PartyColor"
 L["PartyColor_desc"] = "Enable class colors for party frames (non raid style)."

@@ -2,8 +2,6 @@ local _, addonTable = ...
 
 addonTable.playerClass = select(2, UnitClass("player"))
 
-addonTable.isRetail = true
-
 addonTable.texturePaths =
 {
   --BiggerHealthBar

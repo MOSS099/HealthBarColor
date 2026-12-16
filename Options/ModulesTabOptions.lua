@@ -64,7 +64,6 @@ local options = {
         Overabsorb =
         {
           order = 3,
-          hidden = not addonTable.isRetail,
           name = L["Overabsorb_name"],
           desc = L["Overabsorb_desc"],
           type = "toggle",
@@ -84,7 +83,6 @@ local options = {
         },
         DebuffHighlight =
         {
-          hidden = not addonTable.isRetail,
           order = 5,
           name = L["DebuffColor_name"],
           desc = L["DebuffColor_desc"],
@@ -95,7 +93,6 @@ local options = {
         },
         Glow =
         {
-          hidden = not addonTable.isRetail,
           order = 6,
           name = L["Glow_name"],
           desc = L["Glow_desc"],
@@ -129,20 +126,8 @@ local options = {
           set = "SetModuleStatus",
           width = moduleToggleWidth,
         },
-        BiggerHealthBars =
-        {
-          hidden = not addonTable.isClassic or addonTable.isTBC,
-          order = 8,
-          name = L["BiggerHealthBars_name"],
-          desc = L["BiggerHealthBars_desc"],
-          type = "toggle",
-          get = "GetModuleStatus",
-          set = "SetModuleStatus",
-          width = moduleToggleWidth,
-        },
         PartyColor =
         {
-          hidden = not addonTable.isRetail,
           order = 9,
           name = L["PartyColor_name"],
           desc = L["PartyColor_desc"],
@@ -155,7 +140,6 @@ local options = {
         @TODO Implement for new PersonalResourceDisplay.
         PersonalResourceDisplay =
         {
-          hidden = not addonTable.isRetail,
           order = 10,
           name = L["PersonalResourceDisplay_name_short"],
           desc = L["PersonalResourceDisplay_desc"],
@@ -230,7 +214,7 @@ local options = {
     Glow =
     {
       hidden = function()
-        return ( not addon:IsModuleEnabled("Glow_player") and not addon:IsModuleEnabled("Glow_target") and not addon:IsModuleEnabled("Glow_focus") ) or not addonTable.isRetail
+        return not addon:IsModuleEnabled("Glow_player") and not addon:IsModuleEnabled("Glow_target") and not addon:IsModuleEnabled("Glow_focus")
       end,
       order = 2,
       name = L["Glow_name"],
@@ -375,7 +359,7 @@ local options = {
     DebuffHighlight =
     {
       hidden = function()
-        return not addonTable.isRetail or not addon:IsModuleEnabled("DebuffHighlight")
+        return not addon:IsModuleEnabled("DebuffHighlight")
       end,
       order = 4,
       name = L["DebuffColor_name"],

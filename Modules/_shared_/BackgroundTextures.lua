@@ -14,7 +14,7 @@ function module:OnEnable()
     if not hbc_unit.backgroundFrame then
       hbc_unit.backgroundFrame = CreateFrame("Frame", nil, healthBar)
     end
-    -- healthBar is swapped while a ReplacementHealthBar (retail) is active, the background moves to the current one.
+    -- healthBar is swapped while a ReplacementHealthBar is active, the background moves to the current one.
     local backgroundFrame = hbc_unit.backgroundFrame
     backgroundFrame:SetParent(healthBar)
     --Setting the frame strata like this is important so that the background texture is not placed behind the semi-transparent background of the unit frame.

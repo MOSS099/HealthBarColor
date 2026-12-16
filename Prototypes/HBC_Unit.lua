@@ -1,19 +1,6 @@
 local _, addonTable = ...
 local addon = addonTable.addon
 
---speed references
---WoW Api
-
---Lua
-local math_min = math.min
-local math_max = math.max
-local math_ceil = math.ceil
-
--- 12.1: UnitClass returns a secret string when the unit's identity is secret.
--- Secret values must never be used as table keys, so the class token is only
--- kept when it is safe to index the color tables with it. For a secret token the unit
--- keeps Blizzard's class color instead (secretClassColor, see addon:GetSecretClassColor).
-local isSecret = issecretvalue or function() return false end
 --[[
   colorStart / colorEnd are used for Statusbar gradients while color is used when a gradient is not possible.
   Commented variables are expected to be added to a unit immediately after NewUnit() is called.
@@ -58,17 +45,17 @@ end
 
 --Fetch all the data the addon needs to know about a unit always called before hbc_unit:Update()
 function hbc_unit:GetUnitDataFull()
-  self.isPlayer = UnitIsPlayer(self.UnitId)
-  if addonTable.isRetail then
-    self.isPlayer = self.isPlayer or UnitInPartyIsAI(self.UnitId)
-  end
+  self.isPlayer = UnitIsPlayer(self.UnitId) or UnitInPartyIsAI(self.UnitId)
   local class
   if self.isPlayer then
     class = select(2, UnitClass(self.UnitId))
   end
-  -- Check for a secret first: a secret token must not be compared or tested.
+  -- 12.1: UnitClass returns a secret string when the unit's identity is secret.
+  -- Check for a secret first: a secret token must not be compared, tested or used as a table key, so the class
+  -- is only kept when it is safe to index the color tables with it. For a secret token the unit
+  -- keeps Blizzard's class color instead (secretClassColor, see addon:GetSecretClassColor).
   -- false instead of nil, otherwise the metatable's default class would be read back.
-  if isSecret(class) then
+  if issecretvalue(class) then
     self.class = false
     self.secretClassColor = addon:GetSecretClassColor(class)
   else
@@ -88,10 +75,9 @@ function hbc_unit:GetUnitDataFull()
   self:GetUnitHealthData()
 end
 
-local powerTypeIndex = addonTable.isClassic and 1 or 0
 function hbc_unit:GetUnitPowerData(isFullUpdate)
   --powerColor
-  local powerToken = select(2, UnitPowerType(self.UnitId, powerTypeIndex)) or "MANA"
+  local powerToken = select(2, UnitPowerType(self.UnitId)) or "MANA"
   if self.powerToken == powerToken and not isFullUpdate then
     return true
   end
@@ -112,15 +98,9 @@ function hbc_unit:FullUpdate()
 end
 
 function hbc_unit:GetUnitHealthData()
-  if addonTable.isClassic then
-    self.maxHealth = math_max(UnitHealthMax(self.UnitId), 1)
-    self.currentHealth = UnitHealth(self.UnitId, false) or 1
-    self.percentHealth = math_min(1, math_ceil((self.currentHealth / self.maxHealth) * 100) / 100) -- reduce to 2 decimals.
-  elseif addonTable.isRetail then
-    self.maxHealth = UnitHealthMax(self.UnitId) -- secretvalue
-    self.currentHealth = UnitHealth(self.UnitId) -- secretvalue
-    self.missingHealth = UnitHealthMissing(self.UnitId) -- secretvalue
-  end
+  self.maxHealth = UnitHealthMax(self.UnitId) -- secretvalue
+  self.currentHealth = UnitHealth(self.UnitId) -- secretvalue
+  self.missingHealth = UnitHealthMissing(self.UnitId) -- secretvalue
 end
 
 function hbc_unit:HealthUpdate()
@@ -145,40 +125,30 @@ end
   adapt to changes made by Blizzard.
 ]]
 function hbc_unit:PrepareHealthBarTexture()
-  if addonTable.isRetail then
-    local layer, sublayer = self.healthBarTexture:GetDrawLayer()
-    for k, v in pairs(
+  local layer, sublayer = self.healthBarTexture:GetDrawLayer()
+  for k, v in pairs(
     {
       self.overAbsorbGlow,
       self.tiledFillOverlay,
     }
-    ) do
-      v:SetDrawLayer(layer, ( sublayer + 1 ) )
-    end
+  ) do
+    v:SetDrawLayer(layer, ( sublayer + 1 ) )
   end
 end
 
 function hbc_unit:PrepareHealthBarForColoring()
   self.healthBar:SetStatusBarDesaturated(true)
-  if addonTable.isRetail then
-    self:PrepareHealthBarTexture()
-  end
+  self:PrepareHealthBarTexture()
   self.healthBarPreparedForColoring = true
 end
 
-if addonTable.isRetail then
-  function hbc_unit:RestoreHealthBarToDefault()
-    self.healthBarTexture:SetDesaturation(0)
-    self.healthBar:SetStatusBarColor(1, 1, 1)
-    self.healthBarPreparedForColoring = false
-  end
-else
-  function hbc_unit:RestoreHealthBarToDefault()
-    self.healthBar:SetStatusBarColor(0, 1, 0)
-  end
+function hbc_unit:RestoreHealthBarToDefault()
+  self.healthBarTexture:SetDesaturation(0)
+  self.healthBar:SetStatusBarColor(1, 1, 1)
+  self.healthBarPreparedForColoring = false
 end
 
--- Blizzard's health bar, also while a ReplacementHealthBar (retail) is the unit's healthBar.
+-- Blizzard's health bar, also while a ReplacementHealthBar is the unit's healthBar.
 function hbc_unit:GetBlizzardHealthBar()
   local replacement = self.replacementHealthBar
   return replacement and replacement.blizzardBar or self.healthBar
@@ -248,12 +218,8 @@ function hbc_unit:SetHealthBarToHealthValueColor()
   if not self.healthBarPreparedForColoring then
     self:PrepareHealthBarForColoring()
   end
-  if addonTable.isRetail then
-    local color = UnitHealthPercent(self.UnitId, true, addonTable.healthColorCurve)
-    self.healthBarTexture:SetVertexColor(color:GetRGB())
-  else
-    self.healthBarTexture:SetVertexColor(addon:GetHealthValueColor(self.percentHealth))
-  end
+  local color = UnitHealthPercent(self.UnitId, true, addonTable.healthColorCurve)
+  self.healthBarTexture:SetVertexColor(color:GetRGB())
 end
 
 function hbc_unit:SetPowerBarColor()
@@ -267,9 +233,7 @@ end
 --Path to a texture.
 function hbc_unit:SetHealthBarTexture(path)
   self.healthBar:SetStatusBarTexture(path)
-  if addonTable.isRetail then
-    self:PrepareHealthBarTexture()
-  end
+  self:PrepareHealthBarTexture()
 end
 
 --Path to a texture.

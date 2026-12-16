@@ -7,6 +7,9 @@
 #### Updated
 * BiggerHealthBar: the player frame now uses its own health bar instead of resizing Blizzard's (retail and Forever).
 
+#### Removed
+* Support for all Classic versions (Vanilla, TBC, Wrath, Cata, Mists). HealthBarColor now only supports retail and Forever.
+
 ### Version [3.9.1] - 2026-12-12
 #### Fixes
 * Players whose class is hidden by the Midnight API restrictions (e.g. enemy players in PvP) are shown in their class color again instead of the reaction color. These use Blizzard's class colors without a gradient.

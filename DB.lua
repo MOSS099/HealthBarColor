@@ -287,10 +287,6 @@ local defaults = {
         a = 1,
       }
     },
-    BiggerHealthBars =
-    {
-      enabled = true,
-    },
     PersonalResourceDisplay =
     {
       enabled = true,

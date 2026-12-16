@@ -13,12 +13,7 @@ local _, addonTable = ...
 local addon = addonTable.addon
 local Media = LibStub("LibSharedMedia-3.0")
 
-local units 
-if addonTable.isVanilla then
-  units = {"target", "targettarget"}
-else
-  units = {"target", "targettarget", "focus", "focustarget"}
-end
+local units = {"target", "targettarget", "focus", "focustarget"}
 
 for _, unit in pairs(units) do 
   local module = addon:NewModule("Font_" .. unit)
@@ -67,7 +62,7 @@ for _, unit in pairs(units) do
       color = defaultColor,
     }
     hbc_unit:SetNameFont(font, fontSize, outlinemode)
-    if ( unit == "target" or unit == "focus" ) and not addonTable.isVanilla then
+    if unit == "target" or unit == "focus" then
       --Health 
       local defaultColor = {}
       defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a = hbc_unit.healthTextLeft:GetVertexColor()
@@ -144,7 +139,7 @@ for _, unit in pairs(units) do
       hbc_unit:SetNameFont(defaultFonts.name.font, defaultFonts.name.size, defaultFonts.name.outlinemode)
       hbc_unit:SetNameToCustomColor(defaultFonts.name.color)
       hbc_unit.updateFullCallbacks["update_name_font_color"] = nil
-      if ( unit == "target" or unit == "focus" ) and not addonTable.isVanilla then
+      if unit == "target" or unit == "focus" then
         hbc_unit:SetHealthTextFont(defaultFonts.health.font, defaultFonts.health.size, defaultFonts.health.outlinemode)
         hbc_unit:SetHealthTextToCustomColor(defaultFonts.health.color)
         hbc_unit.updateFullCallbacks["update_health_font_color"] = nil

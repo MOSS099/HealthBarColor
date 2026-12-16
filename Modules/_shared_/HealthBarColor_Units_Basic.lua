@@ -8,12 +8,7 @@
 local _, addonTable = ...
 local addon = addonTable.addon
 
-local units
-if addonTable.isRetail then
-  units = {"player", "pet", "boss1", "boss2", "boss3", "boss4", "boss5"}
-else
-  units = {"player", "pet"}
-end
+local units = {"player", "pet", "boss1", "boss2", "boss3", "boss4", "boss5"}
 
 for _, unit in pairs(units) do
   local module = addon:NewModule("HealthBarColor_" .. unit)
@@ -49,9 +44,6 @@ for _, unit in pairs(units) do
       addon:ReloadModule("Textures") --Textures will call update_health_bar_color
     else
       hbc_unit.updateFullCallbacks["update_health_bar_color"]()
-    end
-    if addonTable.isClassic then
-      hbc_unit.healthBar.lockColor = true
     end
   end
 

@@ -56,12 +56,10 @@ local options =
 
 function addon:GetProfilesTabOptions()
   local profile_options = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db) 
-  if addonTable.isRetail then
-    local LDS = LibStub("LibDualSpec-1.0")
-    --add dual specc support 
-    LDS:EnhanceDatabase(self.db, addonName) 
-    LDS:EnhanceOptions(profile_options, self.db)
-  end
+  local LDS = LibStub("LibDualSpec-1.0")
+  --add dual specc support
+  LDS:EnhanceDatabase(self.db, addonName)
+  LDS:EnhanceOptions(profile_options, self.db)
   profile_options.order = 1
   options.args.profiles = profile_options
   return options

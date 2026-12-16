@@ -11,12 +11,7 @@ local _, addonTable = ...
 local addon = addonTable.addon
 local Media = LibStub("LibSharedMedia-3.0")
 
-local units 
-if addonTable.isRetail then
-  units = {"player", "pet", "boss1", "boss2", "boss3", "boss4", "boss5", "party1", "party2", "party3", "party4"}
-else
-  units = {"player", "pet"}
-end
+local units = {"player", "pet", "boss1", "boss2", "boss3", "boss4", "boss5", "party1", "party2", "party3", "party4"}
 
 for _, unit in pairs(units) do
   local module = addon:NewModule("Font_" .. unit)
@@ -105,7 +100,7 @@ for _, unit in pairs(units) do
     }
     hbc_unit:SetPowerTextFont(font, fontSize, outlinemode)
     --Alternate Power
-    if addonTable.isRetail and unit == "player" then
+    if unit == "player" then
       local defaultColor = {}
       defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a = hbc_unit.alternatePowerBarTextLeft:GetVertexColor()
       if dbObj.colorModeAlternatePower == 1 then
@@ -142,7 +137,7 @@ for _, unit in pairs(units) do
       hbc_unit:SetHealthTextToCustomColor(defaultFonts.health.color)
       hbc_unit:SetPowerTextFont(defaultFonts.power.font, defaultFonts.power.size, defaultFonts.power.outlinemode)
       hbc_unit:SetPowerTextToCustomColor(defaultFonts.power.color)
-      if addonTable.isRetail and unit == "player" then
+      if unit == "player" then
         hbc_unit:SetAlternatePowerTextFont(defaultFonts.alternatePower.font, defaultFonts.alternatePower.size, defaultFonts.alternatePower.outlinemode)
         hbc_unit:SetAlternatePowerTextToCustomColor(defaultFonts.alternatePower.color)
       end
