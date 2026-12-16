@@ -1,5 +1,5 @@
 # **Changelog**
-### Version [3.10.0] - Unreleased
+### Version [3.10.0] - 2026-12-16
 #### Added
 * DebuffHighlight is back (retail and Forever): the player's health bar is highlighted in the debuff color while you have a debuff that you can dispel. Choose between a fill and a gradient overlay with an optional pulsing glow, and test it with a debuff type of your choice. Enable it in the Modules tab.
 * Addon Colors: added a debuff color for bleeds.
