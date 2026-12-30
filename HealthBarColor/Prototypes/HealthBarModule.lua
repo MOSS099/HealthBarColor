@@ -19,8 +19,7 @@ end
 function healthBarModule:OnEnable()
   local settings, isGlobal = addon:GetHealthBarSettings(self.settingsName)
   local dbObj = CopyTable(settings)
-  local hbc_units = addon:GetUnitsBySettingsName(self.settingsName)
-  for _, hbc_unit in ipairs(hbc_units) do
+  for _, hbc_unit in ipairs(addon:GetUnitsBySettingsName(self.settingsName)) do
     local update, needsHealthUpdates
     if isGlobal or not self.getColorUpdate then
       update, needsHealthUpdates = hbc_unit:GetExtendedHealthBarColorUpdate(dbObj)
@@ -29,13 +28,8 @@ function healthBarModule:OnEnable()
     end
     hbc_unit.updateFullCallbacks["update_health_bar_color"] = update
     hbc_unit:SetHealthCallback("update_health_bar_color", needsHealthUpdates and update or nil)
-  end
-  if addon:IsModuleEnabled("Textures") and not addonTable.skipTexturesReload then
-    addon:ReloadModule("Textures") --Textures will call update_health_bar_color
-    return
-  end
-  for _, hbc_unit in ipairs(hbc_units) do
-    hbc_unit.updateFullCallbacks["update_health_bar_color"]()
+    -- The Textures module calls it again when it is enabled later.
+    update()
   end
 end
 
